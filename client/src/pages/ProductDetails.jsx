@@ -1,97 +1,195 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { products } from '../data/products';
-import { artisans } from '../data/artisans';
+import products from '../data/products';
+import artisans from '../data/artisans';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
-import Rating from '../components/common/Rating';
-import Button from '../components/common/Button';
+import ProductCard from '../components/product/ProductCard';
 import ReviewList from '../components/product/ReviewList';
-import { ShieldCheck, Truck, Sparkles, Check, ArrowLeft } from 'lucide-react';
+import { Star, Truck, ShieldCheck, Heart, ArrowLeft, Check, Sparkles } from 'lucide-react';
 
+/**
+ * ProductDetails Component
+ * Complete detail view for a handcrafted piece.
+ * 
+ * Features:
+ * - Image gallery with thumbnail switcher
+ * - Dynamic price formatting with CurrencyContext
+ * - Master artisan info card with direct workshop link
+ * - Quantity selector and accessible Add-to-Cart
+ * - Tabbed sections: Description, Materials & Specs, Reviews
+ * - Related handcrafted pieces carousel/grid
+ */
 export default function ProductDetails() {
   const { id } = useParams();
   const { addToCart } = useCart();
   const { format } = useCurrency();
-  const [selectedQty, setSelectedQty] = useState(1);
-  const [activeTab, setActiveTab] = useState('details');
 
+  // Find active product from mock data (fallback to first if not found)
   const product = products.find((p) => p.id === id) || products[0];
-  const artisan = artisans.find((a) => a.id === product.artisanId) || artisans[0];
-  const [currentImage, setCurrentImage] = useState(product.image);
+
+  // Find associated artisan
+  const artisan =
+    artisans.find((a) => a.id === product.artisanId) ||
+    artisans.find((a) => a.name === product.artisanName) ||
+    artisans[0];
+
+  // Gallery state
+  const [activeImage, setActiveImage] = useState(product.image);
+  const [selectedQty, setSelectedQty] = useState(1);
+  const [activeTab, setActiveTab] = useState('description');
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [addedToast, setAddedToast] = useState(false);
+
+  // Update active image when product changes
+  React.useEffect(() => {
+    setActiveImage(product.image);
+    setSelectedQty(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [product]);
+
+  const handleAddToCart = () => {
+    addToCart(product, selectedQty);
+    setAddedToast(true);
+    setTimeout(() => setAddedToast(false), 2000);
+  };
+
+  // Related products from same category or artisan
+  const relatedProducts = products
+    .filter((p) => p.id !== product.id && (p.category === product.category || p.artisanId === product.artisanId))
+    .slice(0, 4);
 
   return (
     <div className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <Link to="/shop" className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-emerald-700 mb-6">
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Back to Crafts</span>
-      </Link>
+      {/* Breadcrumbs */}
+      <nav aria-label="Breadcrumb" className="mb-6">
+        <ol className="flex items-center gap-2 text-xs text-brandText-muted">
+          <li>
+            <Link to="/" className="hover:text-green">Home</Link>
+          </li>
+          <li>/</li>
+          <li>
+            <Link to="/shop" className="hover:text-green">Shop</Link>
+          </li>
+          <li>/</li>
+          <li>
+            <Link to={`/shop?category=${encodeURIComponent(product.category)}`} className="hover:text-green">
+              {product.category}
+            </Link>
+          </li>
+          <li>/</li>
+          <li className="font-semibold text-brandText truncate max-w-xs">{product.name}</li>
+        </ol>
+      </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 bg-white rounded-3xl p-6 md:p-10 border border-stone-200/80 shadow-sm">
-        {/* Images Gallery */}
+      {/* Main Product Showcase Box */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 bg-white rounded-3xl p-6 md:p-10 border border-cream-dark shadow-sm">
+        {/* Left: Image Gallery */}
         <div className="space-y-4">
-          <div className="aspect-square rounded-2xl overflow-hidden bg-stone-100 border border-stone-200">
-            <img src={currentImage} alt={product.name} className="w-full h-full object-cover" />
+          <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-cream border border-cream-dark shadow-inner">
+            <img
+              src={activeImage}
+              alt={product.name}
+              className="w-full h-full object-cover transition-all duration-500"
+            />
           </div>
 
+          {/* Thumbnail Strip */}
           {product.images && product.images.length > 1 && (
-            <div className="flex gap-3">
-              {product.images.map((img, i) => (
+            <div className="flex gap-3" role="tablist" aria-label="Product thumbnails">
+              {product.images.map((img, idx) => (
                 <button
-                  key={i}
-                  onClick={() => setCurrentImage(img)}
-                  className={`w-20 h-20 rounded-xl overflow-hidden border-2 transition ${
-                    currentImage === img ? 'border-emerald-600' : 'border-transparent opacity-70 hover:opacity-100'
+                  key={idx}
+                  onClick={() => setActiveImage(img)}
+                  className={`w-20 h-20 rounded-xl overflow-hidden border-2 transition-all focus-visible:ring-2 focus-visible:ring-terracotta ${
+                    activeImage === img
+                      ? 'border-green ring-2 ring-green/20'
+                      : 'border-cream-dark opacity-70 hover:opacity-100'
                   }`}
+                  aria-label={`Thumbnail ${idx + 1}`}
                 >
-                  <img src={img} alt="thumbnail" className="w-full h-full object-cover" />
+                  <img src={img} alt="Thumbnail preview" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        {/* Product Info & Purchase Action */}
-        <div className="flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+        {/* Right: Product Purchase Details */}
+        <div className="flex flex-col justify-between space-y-6">
+          <div className="space-y-4">
+            {/* Category Tag & Rating */}
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] uppercase font-bold tracking-widest text-gold bg-green px-3 py-1 rounded-md">
                 {product.category}
               </span>
-              <Rating value={product.rating} count={product.numReviews} />
+
+              <div className="flex items-center gap-1.5 text-xs">
+                <div className="flex items-center text-gold">
+                  <Star className="w-4 h-4 fill-gold" aria-hidden="true" />
+                </div>
+                <span className="font-bold text-brandText">{product.rating.toFixed(1)}</span>
+                <span className="text-brandText-muted">({product.numReviews} reviews)</span>
+              </div>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight mb-2">
+            {/* Title */}
+            <h1 className="text-2xl sm:text-3xl font-serif font-black text-green tracking-tight leading-snug">
               {product.name}
             </h1>
 
-            {/* Artisan Link Card */}
+            {/* Artisan Info Card */}
             <Link
               to={`/artisan/${artisan.id}`}
-              className="inline-flex items-center gap-3 p-2.5 rounded-2xl bg-stone-50 border border-stone-200 hover:border-emerald-500 transition mb-6"
+              className="group flex items-center justify-between p-3.5 rounded-2xl bg-cream border border-cream-dark hover:border-green transition"
+              title="View artisan biography and workshop creations"
             >
-              <img src={artisan.avatar} alt={artisan.name} className="w-9 h-9 rounded-xl object-cover" />
-              <div>
-                <p className="text-xs font-bold text-gray-900">{artisan.brandName}</p>
-                <p className="text-[11px] text-gray-500">By {artisan.name} • {artisan.location}</p>
+              <div className="flex items-center gap-3">
+                <img
+                  src={artisan.avatar}
+                  alt={artisan.name}
+                  className="w-11 h-11 rounded-xl object-cover border border-cream-dark"
+                />
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xs font-bold text-brandText group-hover:text-green transition">
+                      {artisan.brandName}
+                    </p>
+                    <Sparkles className="w-3 h-3 text-gold" aria-hidden="true" />
+                  </div>
+                  <p className="text-[11px] text-brandText-muted">
+                    By {artisan.name} • {artisan.region || artisan.location}
+                  </p>
+                </div>
               </div>
+
+              <span className="text-xs font-bold text-terracotta group-hover:underline">
+                View Studio &rarr;
+              </span>
             </Link>
 
-            <div className="text-3xl font-black text-gray-900 mb-6">
+            {/* Price */}
+            <div className="text-3xl font-serif font-black text-brandText">
               {format(product.price)}
             </div>
 
-            <p className="text-sm text-gray-600 leading-relaxed mb-6">
+            {/* Short Description */}
+            <p className="text-xs sm:text-sm text-brandText-muted leading-relaxed font-sans">
               {product.description}
             </p>
 
-            {/* Materials pill list */}
+            {/* Quick Material Highlights */}
             {product.materials && (
-              <div className="mb-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Craft Materials</p>
+              <div className="pt-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-2">
+                  Materials Sourced
+                </p>
                 <div className="flex flex-wrap gap-2">
                   {product.materials.map((mat, i) => (
-                    <span key={i} className="text-xs font-medium bg-stone-100 text-stone-700 px-3 py-1 rounded-lg">
+                    <span
+                      key={i}
+                      className="text-xs font-semibold bg-cream text-brandText px-3 py-1 rounded-lg border border-cream-dark"
+                    >
                       {mat}
                     </span>
                   ))}
@@ -100,86 +198,180 @@ export default function ProductDetails() {
             )}
           </div>
 
-          <div className="space-y-4 pt-6 border-t border-stone-100">
+          {/* Action Row: Quantity & Add to Cart */}
+          <div className="space-y-4 pt-6 border-t border-cream">
             <div className="flex items-center gap-4">
-              <div className="flex items-center border border-stone-300 rounded-xl overflow-hidden">
+              {/* Quantity Selector */}
+              <div
+                className="flex items-center border border-cream-dark rounded-2xl overflow-hidden bg-cream"
+                aria-label="Select quantity"
+              >
                 <button
-                  onClick={() => setSelectedQty(Math.max(1, selectedQty - 1))}
-                  className="px-3 py-2 text-gray-600 hover:bg-stone-100 font-bold"
+                  onClick={() => setSelectedQty((q) => Math.max(1, q - 1))}
+                  className="px-3.5 py-2.5 text-brandText hover:bg-cream-dark font-bold text-sm transition focus-visible:ring-1 focus-visible:ring-terracotta"
+                  aria-label="Decrease quantity"
                 >
                   -
                 </button>
-                <span className="px-4 py-2 text-xs font-bold text-gray-800">{selectedQty}</span>
+                <span className="px-4 py-2 text-xs font-bold text-brandText min-w-8 text-center">
+                  {selectedQty}
+                </span>
                 <button
-                  onClick={() => setSelectedQty(selectedQty + 1)}
-                  className="px-3 py-2 text-gray-600 hover:bg-stone-100 font-bold"
+                  onClick={() => setSelectedQty((q) => Math.min(product.countInStock || 10, q + 1))}
+                  className="px-3.5 py-2.5 text-brandText hover:bg-cream-dark font-bold text-sm transition focus-visible:ring-1 focus-visible:ring-terracotta"
+                  aria-label="Increase quantity"
                 >
                   +
                 </button>
               </div>
 
-              <Button
-                onClick={() => addToCart(product, selectedQty)}
-                size="lg"
-                className="flex-1"
+              {/* Add To Cart Button */}
+              <button
+                onClick={handleAddToCart}
+                className={`flex-1 py-3.5 px-6 rounded-2xl text-xs font-bold uppercase tracking-wider transition shadow-sm active:scale-95 flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-terracotta ${
+                  addedToast
+                    ? 'bg-green text-gold'
+                    : 'bg-terracotta hover:bg-terracotta-hover text-white'
+                }`}
               >
-                Add to Cart ({format(product.price * selectedQty)})
-              </Button>
+                <Check className={`w-4 h-4 ${addedToast ? 'inline' : 'hidden'}`} />
+                <span>
+                  {addedToast
+                    ? 'Added to Basket!'
+                    : `Add to Cart • ${format(product.price * selectedQty)}`}
+                </span>
+              </button>
+
+              {/* Wishlist Button */}
+              <button
+                onClick={() => setIsWishlisted(!isWishlisted)}
+                className="p-3.5 rounded-2xl border border-cream-dark hover:border-terracotta transition text-brandText hover:text-terracotta focus-visible:ring-2 focus-visible:ring-terracotta"
+                aria-label={isWishlisted ? 'Remove from saved' : 'Save piece to wishlist'}
+              >
+                <Heart
+                  className={`w-5 h-5 ${
+                    isWishlisted ? 'fill-terracotta text-terracotta' : 'text-brandText-muted'
+                  }`}
+                />
+              </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs text-gray-500 pt-3">
+            {/* Ethical Value Assurances */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-brandText-muted">
               <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-emerald-600" />
-                <span>Ships worldwide from {artisan.location}</span>
+                <Truck className="w-4 h-4 text-green shrink-0" aria-hidden="true" />
+                <span>Safe air dispatch from {product.location}</span>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>Fair trade & artisan guaranteed</span>
+                <ShieldCheck className="w-4 h-4 text-green shrink-0" aria-hidden="true" />
+                <span>85%+ proceeds directly to artisan family</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Tabs: Specifications & Customer Reviews */}
-      <div className="mt-12 bg-white rounded-3xl p-6 md:p-10 border border-stone-200/80 shadow-sm">
-        <div className="flex gap-6 border-b border-stone-200 pb-4 mb-6">
-          <button
-            onClick={() => setActiveTab('details')}
-            className={`text-sm font-bold pb-2 transition ${
-              activeTab === 'details'
-                ? 'border-b-2 border-emerald-600 text-emerald-700'
-                : 'text-gray-400 hover:text-gray-700'
-            }`}
-          >
-            Artisan Story & Dimensions
-          </button>
-          <button
-            onClick={() => setActiveTab('reviews')}
-            className={`text-sm font-bold pb-2 transition ${
-              activeTab === 'reviews'
-                ? 'border-b-2 border-emerald-600 text-emerald-700'
-                : 'text-gray-400 hover:text-gray-700'
-            }`}
-          >
-            Collector Reviews ({product.numReviews})
-          </button>
+      {/* Tabs Section: Description / Materials / Reviews */}
+      <section className="mt-12 bg-white rounded-3xl p-6 md:p-10 border border-cream-dark shadow-sm" aria-labelledby="product-tabs-heading">
+        <h2 id="product-tabs-heading" className="sr-only">Product Information Tabs</h2>
+        {/* Tab Headers */}
+        <div className="flex gap-6 sm:gap-8 border-b border-cream pb-4 mb-6" role="tablist">
+          {[
+            { id: 'description', label: 'Artisan Story & Provenance' },
+            { id: 'materials', label: 'Materials & Dimensions' },
+            { id: 'reviews', label: `Collector Reviews (${product.numReviews})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`text-xs sm:text-sm font-serif font-bold pb-2 transition focus-visible:ring-1 focus-visible:ring-terracotta ${
+                activeTab === tab.id
+                  ? 'border-b-2 border-terracotta text-terracotta font-black'
+                  : 'text-brandText-muted hover:text-brandText'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        {activeTab === 'details' ? (
-          <div className="space-y-4 max-w-2xl text-xs sm:text-sm text-gray-600 leading-relaxed">
-            <p>{artisan.story}</p>
+        {/* Tab 1: Description & Story */}
+        {activeTab === 'description' && (
+          <div className="space-y-4 max-w-3xl text-xs sm:text-sm text-brandText leading-relaxed font-sans">
+            <p>{product.description}</p>
+            <div className="p-4 bg-cream/70 rounded-2xl border border-cream-dark mt-4">
+              <h3 className="font-serif font-bold text-green text-sm mb-1">
+                The Heritage Behind the Craft
+              </h3>
+              <p className="text-xs text-brandText-muted leading-relaxed">
+                {artisan.story}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 2: Materials & Specs */}
+        {activeTab === 'materials' && (
+          <div className="space-y-4 max-w-2xl text-xs sm:text-sm text-brandText">
             {product.dimensions && (
-              <div className="pt-2">
-                <span className="font-bold text-gray-800">Dimensions: </span>
-                <span>{product.dimensions}</span>
+              <div className="flex items-start gap-4 py-2 border-b border-cream">
+                <span className="font-bold text-brandText-muted min-w-32">Dimensions:</span>
+                <span className="font-semibold text-brandText">{product.dimensions}</span>
+              </div>
+            )}
+
+            <div className="flex items-start gap-4 py-2 border-b border-cream">
+              <span className="font-bold text-brandText-muted min-w-32">Artisan Workshop:</span>
+              <span className="font-semibold text-brandText">{artisan.brandName} ({artisan.region})</span>
+            </div>
+
+            <div className="flex items-start gap-4 py-2 border-b border-cream">
+              <span className="font-bold text-brandText-muted min-w-32">Stock Availability:</span>
+              <span className="font-semibold text-green font-bold">
+                {product.countInStock} handcrafted units available
+              </span>
+            </div>
+
+            {product.materials && (
+              <div className="py-2">
+                <span className="font-bold text-brandText-muted block mb-2">Natural Components:</span>
+                <ul className="list-disc list-inside space-y-1 text-xs text-brandText-muted">
+                  {product.materials.map((m, idx) => (
+                    <li key={idx}>{m}</li>
+                  ))}
+                </ul>
               </div>
             )}
           </div>
-        ) : (
+        )}
+
+        {/* Tab 3: Customer Reviews */}
+        {activeTab === 'reviews' && (
           <ReviewList productId={product.id} />
         )}
-      </div>
+      </section>
+
+      {/* Related Products Carousel / Grid */}
+      {relatedProducts.length > 0 && (
+        <section className="mt-16" aria-labelledby="related-products-heading">
+          <div className="flex items-center justify-between mb-8">
+            <h2 id="related-products-heading" className="text-2xl font-serif font-black text-green tracking-tight">
+              Related Masterworks
+            </h2>
+            <Link to="/shop" className="text-xs font-bold text-terracotta hover:underline">
+              Explore All &rarr;
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {relatedProducts.map((relProduct) => (
+              <ProductCard key={relProduct.id} product={relProduct} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

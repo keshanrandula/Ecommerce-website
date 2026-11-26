@@ -2,204 +2,828 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
-import Input from '../components/common/Input';
-import Button from '../components/common/Button';
-import { ShieldCheck, CheckCircle2, ArrowLeft } from 'lucide-react';
+import {
+  validateEmail,
+  validateRequired,
+  validatePhone,
+  validatePostalCode,
+  validateCardNumber,
+  validateCardExpiry,
+  validateCardCVC,
+} from '../utils/validators';
+import {
+  ShieldCheck,
+  CheckCircle2,
+  ArrowLeft,
+  CreditCard,
+  Building,
+  Truck,
+  PackageCheck,
+  Lock,
+  ArrowRight,
+} from 'lucide-react';
 
+/**
+ * Checkout Page Component
+ * Multi-step checkout experience:
+ * Step 1: Shipping Address & Contact Details
+ * Step 2: Payment Method Selection & Credentials
+ * Step 3: Order Review & Placement
+ * Includes field validation and an authentic Sri Lankan success confirmation screen.
+ */
 export default function Checkout() {
   const { cart, cartTotal, clearCart } = useCart();
   const { format } = useCurrency();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({
+  // Multi-step Wizard Step (1 | 2 | 3)
+  const [currentStep, setCurrentStep] = useState(1);
+
+  // Form Fields State
+  const [shippingData, setShippingData] = useState({
     fullName: '',
     email: '',
-    address: '',
+    phone: '',
+    streetAddress: '',
     city: '',
     postalCode: '',
-    country: 'United States',
-    paymentMethod: 'card',
+    province: 'Western Province',
+    country: 'Sri Lanka',
+    specialNotes: '',
   });
 
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [orderNumber, setOrderNumber] = useState('');
+  const [paymentData, setPaymentData] = useState({
+    method: 'card', // 'card' | 'bank' | 'cod'
+    cardNumber: '',
+    cardName: '',
+    cardExpiry: '',
+    cardCVC: '',
+    bankReference: '',
+  });
 
-  if (cart.length === 0 && !isSubmitted) {
+  // Validation Errors
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Success State
+  const [orderConfirmed, setOrderConfirmed] = useState(false);
+  const [placedOrderDetails, setPlacedOrderDetails] = useState(null);
+
+  // Calculate pricing
+  const shippingFeeLKR = cartTotal >= 25000 ? 0 : 1500;
+  const grandTotalLKR = cartTotal + shippingFeeLKR;
+
+  // Validation for Step 1: Shipping
+  const validateStep1 = () => {
+    const errs = {};
+    if (!validateRequired(shippingData.fullName)) errs.fullName = 'Full name is required.';
+    if (!validateEmail(shippingData.email)) errs.email = 'Please provide a valid email address.';
+    if (!validatePhone(shippingData.phone)) errs.phone = 'Valid phone number is required (min 9 digits).';
+    if (!validateRequired(shippingData.streetAddress)) errs.streetAddress = 'Street address is required.';
+    if (!validateRequired(shippingData.city)) errs.city = 'City / Town is required.';
+    if (!validatePostalCode(shippingData.postalCode)) errs.postalCode = 'Postal code is required.';
+
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  // Validation for Step 2: Payment
+  const validateStep2 = () => {
+    const errs = {};
+    if (paymentData.method === 'card') {
+      if (!validateCardNumber(paymentData.cardNumber)) errs.cardNumber = 'Valid card number is required.';
+      if (!validateRequired(paymentData.cardName)) errs.cardName = 'Name on card is required.';
+      if (!validateCardExpiry(paymentData.cardExpiry)) errs.cardExpiry = 'Expiry must be MM/YY.';
+      if (!validateCardCVC(paymentData.cardCVC)) errs.cardCVC = 'Valid 3 or 4-digit CVC required.';
+    }
+
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  // Handle advancing through the steps
+  const handleNextStep = () => {
+    if (currentStep === 1) {
+      if (validateStep1()) setCurrentStep(2);
+    } else if (currentStep === 2) {
+      if (validateStep2()) setCurrentStep(3);
+    }
+  };
+
+  // Final Order Placement
+  const handlePlaceOrder = () => {
+    setIsSubmitting(true);
+
+    setTimeout(() => {
+      const generatedOrderNo = `LK-${Math.floor(100000 + Math.random() * 900000)}`;
+
+      setPlacedOrderDetails({
+        orderNumber: generatedOrderNo,
+        items: [...cart],
+        shipping: { ...shippingData },
+        paymentMethod: paymentData.method,
+        totalLKR: grandTotalLKR,
+        date: new Date().toLocaleDateString('en-LK', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        }),
+      });
+
+      clearCart();
+      setIsSubmitting(false);
+      setOrderConfirmed(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 1200);
+  };
+
+  // Redirect to cart if empty and not confirmed
+  if (cart.length === 0 && !orderConfirmed) {
     navigate('/cart');
     return null;
   }
 
-  const shipping = cartTotal > 150 ? 0 : 15;
-  const total = cartTotal + shipping;
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const mockOrderNum = `CV-${Math.floor(100000 + Math.random() * 900000)}`;
-    setOrderNumber(mockOrderNum);
-    setIsSubmitted(true);
-    clearCart();
-  };
-
-  if (isSubmitted) {
+  // --- SUCCESS CONFIRMATION VIEW ---
+  if (orderConfirmed && placedOrderDetails) {
     return (
-      <div className="max-w-xl mx-auto py-20 px-4 text-center">
-        <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
-          <CheckCircle2 className="w-10 h-10" />
+      <div className="py-16 max-w-3xl mx-auto px-4 sm:px-6">
+        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-cream-dark shadow-sm text-center space-y-6 animate-fade-in">
+          {/* Celebratory Icon */}
+          <div className="w-20 h-20 rounded-full bg-green/10 text-green flex items-center justify-center mx-auto border-4 border-cream shadow-inner">
+            <CheckCircle2 className="w-10 h-10" aria-hidden="true" />
+          </div>
+
+          <div>
+            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-gold bg-green px-3.5 py-1 rounded-full">
+              Ayubowan • Bohoma Sthuthi!
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-serif font-black text-green tracking-tight mt-3">
+              Your Order is Confirmed
+            </h1>
+            <p className="text-xs sm:text-sm text-brandText-muted mt-2 max-w-md mx-auto leading-relaxed">
+              Order <strong className="text-brandText">{placedOrderDetails.orderNumber}</strong> has been transmitted directly to our village craft cooperatives.
+            </p>
+          </div>
+
+          {/* Receipt Breakdown Box */}
+          <div className="bg-cream/60 rounded-2xl p-6 border border-cream-dark text-left space-y-4 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-cream-dark">
+              <div>
+                <p className="font-bold uppercase tracking-wider text-[10px] text-brandText-light">
+                  Delivery Destination
+                </p>
+                <p className="font-semibold text-brandText mt-0.5">{placedOrderDetails.shipping.fullName}</p>
+                <p className="text-brandText-muted">{placedOrderDetails.shipping.streetAddress}</p>
+                <p className="text-brandText-muted">
+                  {placedOrderDetails.shipping.city}, {placedOrderDetails.shipping.postalCode}
+                </p>
+                <p className="text-brandText-muted">{placedOrderDetails.shipping.country}</p>
+              </div>
+
+              <div>
+                <p className="font-bold uppercase tracking-wider text-[10px] text-brandText-light">
+                  Payment Status
+                </p>
+                <p className="font-semibold text-brandText mt-0.5 capitalize">
+                  {placedOrderDetails.paymentMethod === 'card'
+                    ? 'Credit / Debit Card (Approved)'
+                    : placedOrderDetails.paymentMethod === 'bank'
+                    ? 'Bank Transfer (Awaiting Slip)'
+                    : 'Cash on Studio Delivery'}
+                </p>
+                <p className="text-brandText-muted mt-2">
+                  Dispatch Date: <span className="font-semibold text-brandText">Within 2–4 Business Days</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Ordered Items Snapshot */}
+            <div>
+              <p className="font-bold uppercase tracking-wider text-[10px] text-brandText-light mb-2">
+                Handcrafted Pieces
+              </p>
+              <div className="space-y-2">
+                {placedOrderDetails.items.map((it) => (
+                  <div key={it.id} className="flex items-center justify-between">
+                    <span className="text-brandText">
+                      {it.name} <span className="text-brandText-muted">× {it.quantity}</span>
+                    </span>
+                    <span className="font-semibold text-brandText font-serif">
+                      {format(it.price * it.quantity)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Total */}
+            <div className="pt-3 border-t border-cream-dark flex justify-between font-serif font-black text-sm text-brandText">
+              <span>Total Remitted</span>
+              <span className="text-terracotta text-base">{format(placedOrderDetails.totalLKR)}</span>
+            </div>
+          </div>
+
+          <p className="text-xs text-brandText-muted max-w-sm mx-auto">
+            A confirmation receipt and tracking code have been dispatched to <strong className="text-brandText">{placedOrderDetails.shipping.email}</strong>.
+          </p>
+
+          <Link
+            to="/shop"
+            className="inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold uppercase tracking-wider px-8 py-4 rounded-full transition shadow-sm"
+          >
+            <span>Explore More Island Crafts</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
         </div>
-        <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-          Order Confirmed
-        </span>
-        <h2 className="text-3xl font-black text-gray-900 mt-3 mb-2">Thank You for Supporting Artisans!</h2>
-        <p className="text-xs text-gray-500 mb-2">
-          Your order confirmation number is <strong className="text-gray-900">{orderNumber}</strong>
-        </p>
-        <p className="text-xs text-gray-500 max-w-sm mx-auto mb-8">
-          The makers have received your order details and are preparing your pieces with studio care.
-        </p>
-        <Link to="/shop">
-          <Button size="md">Continue Exploring Crafts</Button>
-        </Link>
       </div>
     );
   }
 
+  // --- MULTI-STEP CHECKOUT WIZARD ---
   return (
-    <div className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <Link to="/cart" className="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-emerald-700 mb-6">
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Return to Cart</span>
+    <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Return to basket button */}
+      <Link
+        to="/cart"
+        className="inline-flex items-center gap-2 text-xs font-bold text-brandText-muted hover:text-green mb-6 transition"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>Return to Artisan Basket</span>
       </Link>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Shipping & Payment Fields */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm space-y-4">
-            <h2 className="text-lg font-bold text-gray-900 border-b border-stone-100 pb-3">Delivery Information</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="Full Name"
-                required
-                value={form.fullName}
-                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                placeholder="Eleanor Wright"
-              />
-              <Input
-                label="Email Address"
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="eleanor@example.com"
-              />
+      <div className="mb-10">
+        <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-terracotta block mb-1">
+          Secure Order Dispatch
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-serif font-black text-green tracking-tight">
+          Checkout & Dispatch
+        </h1>
+
+        {/* Progress Stepper */}
+        <div className="flex items-center gap-3 sm:gap-6 mt-6 max-w-xl" aria-label="Checkout Progress">
+          {[
+            { step: 1, label: 'Shipping' },
+            { step: 2, label: 'Payment' },
+            { step: 3, label: 'Review & Confirm' },
+          ].map((s) => (
+            <div key={s.step} className="flex items-center gap-2">
+              <span
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition ${
+                  currentStep >= s.step
+                    ? 'bg-green text-gold'
+                    : 'bg-cream-dark text-brandText-light'
+                }`}
+              >
+                {s.step}
+              </span>
+              <span
+                className={`text-xs font-semibold ${
+                  currentStep >= s.step ? 'text-brandText' : 'text-brandText-light'
+                }`}
+              >
+                {s.label}
+              </span>
+              {s.step < 3 && <span className="text-cream-dark hidden sm:inline">&rarr;</span>}
             </div>
+          ))}
+        </div>
+      </div>
 
-            <Input
-              label="Street Address"
-              required
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-              placeholder="742 Evergreen Terrace"
-            />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Left Columns: Step Wizard Form */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* STEP 1: SHIPPING DETAILS */}
+          {currentStep === 1 && (
+            <section className="bg-white p-6 sm:p-8 rounded-3xl border border-cream-dark shadow-sm space-y-5 animate-fade-in" aria-labelledby="shipping-heading">
+              <h2 id="shipping-heading" className="text-lg font-serif font-bold text-green border-b border-cream pb-3">
+                1. Delivery & Contact Details
+              </h2>
 
-            <div className="grid grid-cols-3 gap-4">
-              <Input
-                label="City"
-                required
-                value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}
-                placeholder="Portland"
-              />
-              <Input
-                label="Postal Code"
-                required
-                value={form.postalCode}
-                onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
-                placeholder="97201"
-              />
-              <Input
-                label="Country"
-                required
-                value={form.country}
-                onChange={(e) => setForm({ ...form, country: e.target.value })}
-                placeholder="United States"
-              />
-            </div>
-          </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="checkout-name" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                    Full Name *
+                  </label>
+                  <input
+                    id="checkout-name"
+                    type="text"
+                    required
+                    value={shippingData.fullName}
+                    onChange={(e) => setShippingData({ ...shippingData, fullName: e.target.value })}
+                    placeholder="e.g. Kasun Jayasuriya"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-brandText placeholder:text-brandText-light focus:outline-none focus:ring-1 ${
+                      errors.fullName ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                    }`}
+                  />
+                  {errors.fullName && <p className="text-[11px] text-rose-600 mt-1">{errors.fullName}</p>}
+                </div>
 
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm space-y-4">
-            <h2 className="text-lg font-bold text-gray-900 border-b border-stone-100 pb-3">Payment Method</h2>
-            <div className="space-y-3">
-              {[
-                { id: 'card', title: 'Credit / Debit Card (Stripe Encrypted)' },
-                { id: 'paypal', title: 'PayPal Express' },
-                { id: 'cod', title: 'Cash on Studio Delivery / Pickup' }
-              ].map((p) => (
+                <div>
+                  <label htmlFor="checkout-email" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                    Email Address *
+                  </label>
+                  <input
+                    id="checkout-email"
+                    type="email"
+                    required
+                    value={shippingData.email}
+                    onChange={(e) => setShippingData({ ...shippingData, email: e.target.value })}
+                    placeholder="kasun@example.com"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-brandText placeholder:text-brandText-light focus:outline-none focus:ring-1 ${
+                      errors.email ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                    }`}
+                  />
+                  {errors.email && <p className="text-[11px] text-rose-600 mt-1">{errors.email}</p>}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="checkout-phone" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                    Phone Number (for Courier updates) *
+                  </label>
+                  <input
+                    id="checkout-phone"
+                    type="tel"
+                    required
+                    value={shippingData.phone}
+                    onChange={(e) => setShippingData({ ...shippingData, phone: e.target.value })}
+                    placeholder="+94 77 123 4567"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-brandText placeholder:text-brandText-light focus:outline-none focus:ring-1 ${
+                      errors.phone ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                    }`}
+                  />
+                  {errors.phone && <p className="text-[11px] text-rose-600 mt-1">{errors.phone}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="checkout-country" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                    Destination Country
+                  </label>
+                  <select
+                    id="checkout-country"
+                    value={shippingData.country}
+                    onChange={(e) => setShippingData({ ...shippingData, country: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-white text-xs text-brandText focus:outline-none focus:ring-1 focus:ring-terracotta cursor-pointer"
+                  >
+                    <option value="Sri Lanka">Sri Lanka</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Australia">Australia</option>
+                    <option value="United States">United States</option>
+                    <option value="Germany">Germany</option>
+                    <option value="Canada">Canada</option>
+                    <option value="Singapore">Singapore</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="checkout-address" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                  Street Address *
+                </label>
+                <input
+                  id="checkout-address"
+                  type="text"
+                  required
+                  value={shippingData.streetAddress}
+                  onChange={(e) => setShippingData({ ...shippingData, streetAddress: e.target.value })}
+                  placeholder="No. 45, Temple Road"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-brandText placeholder:text-brandText-light focus:outline-none focus:ring-1 ${
+                    errors.streetAddress ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                  }`}
+                />
+                {errors.streetAddress && <p className="text-[11px] text-rose-600 mt-1">{errors.streetAddress}</p>}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label htmlFor="checkout-city" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                    City / Town *
+                  </label>
+                  <input
+                    id="checkout-city"
+                    type="text"
+                    required
+                    value={shippingData.city}
+                    onChange={(e) => setShippingData({ ...shippingData, city: e.target.value })}
+                    placeholder="Colombo"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-brandText placeholder:text-brandText-light focus:outline-none focus:ring-1 ${
+                      errors.city ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                    }`}
+                  />
+                  {errors.city && <p className="text-[11px] text-rose-600 mt-1">{errors.city}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="checkout-postal" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                    Postal Code *
+                  </label>
+                  <input
+                    id="checkout-postal"
+                    type="text"
+                    required
+                    value={shippingData.postalCode}
+                    onChange={(e) => setShippingData({ ...shippingData, postalCode: e.target.value })}
+                    placeholder="00700"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-brandText placeholder:text-brandText-light focus:outline-none focus:ring-1 ${
+                      errors.postalCode ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                    }`}
+                  />
+                  {errors.postalCode && <p className="text-[11px] text-rose-600 mt-1">{errors.postalCode}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="checkout-province" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                    Province / State
+                  </label>
+                  <select
+                    id="checkout-province"
+                    value={shippingData.province}
+                    onChange={(e) => setShippingData({ ...shippingData, province: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-white text-xs text-brandText focus:outline-none focus:ring-1 focus:ring-terracotta cursor-pointer"
+                  >
+                    <option value="Western Province">Western Province</option>
+                    <option value="Central Province">Central Province</option>
+                    <option value="Southern Province">Southern Province</option>
+                    <option value="North Western Province">North Western Province</option>
+                    <option value="Sabaragamuwa Province">Sabaragamuwa Province</option>
+                    <option value="Uva Province">Uva Province</option>
+                    <option value="Other">Other / International State</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="checkout-notes" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                  Delivery Notes for Village Dispatch (Optional)
+                </label>
+                <textarea
+                  id="checkout-notes"
+                  rows="2"
+                  value={shippingData.specialNotes}
+                  onChange={(e) => setShippingData({ ...shippingData, specialNotes: e.target.value })}
+                  placeholder="Special instructions for fragile handling or gift notes..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark text-xs text-brandText placeholder:text-brandText-light focus:outline-none focus:ring-1 focus:ring-terracotta"
+                />
+              </div>
+
+              <div className="pt-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleNextStep}
+                  className="inline-flex items-center gap-2 bg-green hover:bg-green-dark text-white text-xs font-bold uppercase tracking-wider px-7 py-3.5 rounded-xl shadow transition"
+                >
+                  <span>Continue to Payment</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </section>
+          )}
+
+          {/* STEP 2: PAYMENT METHOD SELECTION */}
+          {currentStep === 2 && (
+            <section className="bg-white p-6 sm:p-8 rounded-3xl border border-cream-dark shadow-sm space-y-6 animate-fade-in" aria-labelledby="payment-heading">
+              <div className="flex items-center justify-between border-b border-cream pb-3">
+                <h2 id="payment-heading" className="text-lg font-serif font-bold text-green">
+                  2. Payment Method
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(1)}
+                  className="text-xs font-bold text-terracotta hover:underline"
+                >
+                  Edit Shipping
+                </button>
+              </div>
+
+              {/* Payment Method Radio Options */}
+              <div className="space-y-3" role="radiogroup" aria-label="Select Payment Method">
+                {/* Method 1: Card */}
                 <label
-                  key={p.id}
-                  className={`flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${
-                    form.paymentMethod === p.id
-                      ? 'border-emerald-600 bg-emerald-50/50'
-                      : 'border-stone-200 hover:bg-stone-50'
+                  className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition ${
+                    paymentData.method === 'card'
+                      ? 'border-green bg-cream/70 ring-1 ring-green/20'
+                      : 'border-cream-dark hover:bg-cream/40'
                   }`}
                 >
                   <input
                     type="radio"
-                    name="payment"
-                    checked={form.paymentMethod === p.id}
-                    onChange={() => setForm({ ...form, paymentMethod: p.id })}
-                    className="accent-emerald-600"
+                    name="paymentMethod"
+                    checked={paymentData.method === 'card'}
+                    onChange={() => setPaymentData({ ...paymentData, method: 'card' })}
+                    className="mt-1 accent-green"
                   />
-                  <span className="text-xs font-semibold text-gray-800">{p.title}</span>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <CreditCard className="w-4 h-4 text-green" />
+                      <span className="font-serif font-bold text-sm text-brandText">
+                        Credit / Debit Card (Visa, MasterCard, Amex)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-brandText-muted mt-1">
+                      Bank-grade 256-bit SSL encrypted transaction via Stripe / PayHere gateway.
+                    </p>
+                  </div>
                 </label>
-              ))}
-            </div>
-          </div>
-        </div>
 
-        {/* Order review side card */}
-        <div className="lg:col-span-5 bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm space-y-4">
-          <h2 className="text-lg font-bold text-gray-900 border-b border-stone-100 pb-3">Review Items ({cart.length})</h2>
+                {/* Method 2: Direct Bank Transfer */}
+                <label
+                  className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition ${
+                    paymentData.method === 'bank'
+                      ? 'border-green bg-cream/70 ring-1 ring-green/20'
+                      : 'border-cream-dark hover:bg-cream/40'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    checked={paymentData.method === 'bank'}
+                    onChange={() => setPaymentData({ ...paymentData, method: 'bank' })}
+                    className="mt-1 accent-green"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <Building className="w-4 h-4 text-green" />
+                      <span className="font-serif font-bold text-sm text-brandText">
+                        Direct Island Bank Deposit (Sampath / Commercial Bank)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-brandText-muted mt-1">
+                      Deposit directly to LankaCraft Craft Trust Account and submit reference receipt.
+                    </p>
+                  </div>
+                </label>
 
-          <div className="max-h-60 overflow-y-auto space-y-3 pr-2 divide-y divide-stone-100">
-            {cart.map((item) => (
-              <div key={item.id} className="pt-3 first:pt-0 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-3">
-                  <img src={item.image} alt={item.name} className="w-12 h-12 rounded-xl object-cover border" />
+                {/* Method 3: Cash on Delivery */}
+                <label
+                  className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition ${
+                    paymentData.method === 'cod'
+                      ? 'border-green bg-cream/70 ring-1 ring-green/20'
+                      : 'border-cream-dark hover:bg-cream/40'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    checked={paymentData.method === 'cod'}
+                    onChange={() => setPaymentData({ ...paymentData, method: 'cod' })}
+                    className="mt-1 accent-green"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <Truck className="w-4 h-4 text-green" />
+                      <span className="font-serif font-bold text-sm text-brandText">
+                        Cash on Studio Delivery (Sri Lanka Only)
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-brandText-muted mt-1">
+                      Pay upon physical inspection when the courier delivers your piece.
+                    </p>
+                  </div>
+                </label>
+              </div>
+
+              {/* Sub-form for Card Payment */}
+              {paymentData.method === 'card' && (
+                <div className="p-5 bg-cream/50 rounded-2xl border border-cream-dark space-y-4">
+                  <div className="flex items-center gap-1.5 text-xs text-green font-bold">
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Encrypted Card Entry</span>
+                  </div>
+
                   <div>
-                    <p className="font-bold text-gray-900 line-clamp-1">{item.name}</p>
-                    <p className="text-gray-400">Qty: {item.quantity}</p>
+                    <label htmlFor="card-number" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                      Card Number *
+                    </label>
+                    <input
+                      id="card-number"
+                      type="text"
+                      maxLength="19"
+                      value={paymentData.cardNumber}
+                      onChange={(e) => setPaymentData({ ...paymentData, cardNumber: e.target.value })}
+                      placeholder="4532 •••• •••• 8821"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-brandText font-mono focus:outline-none focus:ring-1 ${
+                        errors.cardNumber ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                      }`}
+                    />
+                    {errors.cardNumber && <p className="text-[11px] text-rose-600 mt-1">{errors.cardNumber}</p>}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="sm:col-span-2">
+                      <label htmlFor="card-name" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                        Cardholder Name *
+                      </label>
+                      <input
+                        id="card-name"
+                        type="text"
+                        value={paymentData.cardName}
+                        onChange={(e) => setPaymentData({ ...paymentData, cardName: e.target.value })}
+                        placeholder="K. JAYASURIYA"
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-brandText uppercase focus:outline-none focus:ring-1 ${
+                          errors.cardName ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                        }`}
+                      />
+                      {errors.cardName && <p className="text-[11px] text-rose-600 mt-1">{errors.cardName}</p>}
+                    </div>
+
+                    <div>
+                      <label htmlFor="card-expiry" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                        Expiry (MM/YY) *
+                      </label>
+                      <input
+                        id="card-expiry"
+                        type="text"
+                        maxLength="5"
+                        value={paymentData.cardExpiry}
+                        onChange={(e) => setPaymentData({ ...paymentData, cardExpiry: e.target.value })}
+                        placeholder="08/28"
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-xs text-brandText font-mono focus:outline-none focus:ring-1 ${
+                          errors.cardExpiry ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                        }`}
+                      />
+                      {errors.cardExpiry && <p className="text-[11px] text-rose-600 mt-1">{errors.cardExpiry}</p>}
+                    </div>
+                  </div>
+
+                  <div className="max-w-xs">
+                    <label htmlFor="card-cvc" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
+                      CVC / CVV *
+                    </label>
+                    <input
+                      id="card-cvc"
+                      type="password"
+                      maxLength="4"
+                      value={paymentData.cardCVC}
+                      onChange={(e) => setPaymentData({ ...paymentData, cardCVC: e.target.value })}
+                      placeholder="•••"
+                      className={`w-28 px-3.5 py-2.5 rounded-xl border text-xs text-brandText font-mono focus:outline-none focus:ring-1 ${
+                        errors.cardCVC ? 'border-rose-400 focus:ring-rose-400' : 'border-cream-dark focus:ring-terracotta'
+                      }`}
+                    />
+                    {errors.cardCVC && <p className="text-[11px] text-rose-600 mt-1">{errors.cardCVC}</p>}
                   </div>
                 </div>
-                <span className="font-semibold text-gray-900">{format(item.price * item.quantity)}</span>
+              )}
+
+              <div className="pt-4 flex justify-between">
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(1)}
+                  className="px-5 py-3 rounded-xl border border-cream-dark text-xs font-bold text-brandText hover:bg-cream"
+                >
+                  &larr; Back to Shipping
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextStep}
+                  className="inline-flex items-center gap-2 bg-green hover:bg-green-dark text-white text-xs font-bold uppercase tracking-wider px-7 py-3.5 rounded-xl shadow transition"
+                >
+                  <span>Review Order</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
               </div>
-            ))}
-          </div>
+            </section>
+          )}
 
-          <div className="pt-4 border-t border-stone-100 space-y-2 text-xs text-gray-600">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span className="font-semibold text-gray-900">{format(cartTotal)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Studio Shipping</span>
-              <span className="font-semibold text-gray-900">{shipping === 0 ? 'FREE' : format(shipping)}</span>
-            </div>
-            <div className="flex justify-between text-sm font-black text-gray-900 pt-2 border-t">
-              <span>Total Payment</span>
-              <span className="text-emerald-700 text-base">{format(total)}</span>
-            </div>
-          </div>
+          {/* STEP 3: REVIEW ORDER & CONFIRM */}
+          {currentStep === 3 && (
+            <section className="bg-white p-6 sm:p-8 rounded-3xl border border-cream-dark shadow-sm space-y-6 animate-fade-in" aria-labelledby="review-heading">
+              <h2 id="review-heading" className="text-lg font-serif font-bold text-green border-b border-cream pb-3">
+                3. Final Review & Confirmation
+              </h2>
 
-          <Button type="submit" size="lg" className="w-full mt-4">
-            Place Order ({format(total)})
-          </Button>
+              {/* Review Shipping & Payment summaries */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div className="p-4 bg-cream/60 rounded-2xl border border-cream-dark space-y-1.5">
+                  <div className="flex justify-between items-center">
+                    <span className="font-bold uppercase tracking-wider text-[10px] text-brandText-light">
+                      Shipping Details
+                    </span>
+                    <button onClick={() => setCurrentStep(1)} className="text-[11px] text-terracotta font-bold hover:underline">
+                      Edit
+                    </button>
+                  </div>
+                  <p className="font-bold text-brandText">{shippingData.fullName}</p>
+                  <p className="text-brandText-muted">{shippingData.streetAddress}, {shippingData.city}</p>
+                  <p className="text-brandText-muted">{shippingData.postalCode}, {shippingData.country}</p>
+                  <p className="text-brandText-muted mt-1">Phone: {shippingData.phone}</p>
+                </div>
 
-          <div className="flex items-center justify-center gap-2 text-[11px] text-gray-400 pt-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>256-Bit Bank Level Encryption</span>
-          </div>
+                <div className="p-4 bg-cream/60 rounded-2xl border border-cream-dark space-y-1.5">
+                  <div className="flex justify-between items-center">
+                    <span className="font-bold uppercase tracking-wider text-[10px] text-brandText-light">
+                      Payment Method
+                    </span>
+                    <button onClick={() => setCurrentStep(2)} className="text-[11px] text-terracotta font-bold hover:underline">
+                      Edit
+                    </button>
+                  </div>
+                  <p className="font-bold text-brandText capitalize">
+                    {paymentData.method === 'card'
+                      ? 'Credit / Debit Card'
+                      : paymentData.method === 'bank'
+                      ? 'Direct Bank Deposit'
+                      : 'Cash on Delivery'}
+                  </p>
+                  {paymentData.method === 'card' && (
+                    <p className="text-brandText-muted font-mono">
+                      Card ending in {paymentData.cardNumber.slice(-4) || '••••'}
+                    </p>
+                  )}
+                  <p className="text-brandText-muted text-[11px]">85%+ directly remitted to master makers.</p>
+                </div>
+              </div>
+
+              {/* Itemized Snapshot */}
+              <div>
+                <h3 className="font-bold text-xs uppercase tracking-wider text-brandText-muted mb-3">
+                  Pieces in Order ({cart.length})
+                </h3>
+                <div className="divide-y divide-cream border-t border-b border-cream">
+                  {cart.map((item) => (
+                    <div key={item.id} className="py-3 flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-3">
+                        <img src={item.image} alt={item.name} className="w-12 h-12 rounded-xl object-cover border" />
+                        <div>
+                          <p className="font-bold text-brandText">{item.name}</p>
+                          <p className="text-[11px] text-brandText-muted">Qty: {item.quantity} • By {item.artisanName || 'Artisan Direct'}</p>
+                        </div>
+                      </div>
+                      <span className="font-serif font-black text-brandText">{format(item.price * item.quantity)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(2)}
+                  className="px-5 py-3 rounded-xl border border-cream-dark text-xs font-bold text-brandText hover:bg-cream"
+                >
+                  &larr; Back to Payment
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handlePlaceOrder}
+                  disabled={isSubmitting}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold uppercase tracking-wider px-8 py-4 rounded-xl shadow-lg shadow-terracotta/20 transition disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>Transmitting Order...</span>
+                    </>
+                  ) : (
+                    <>
+                      <PackageCheck className="w-4 h-4" aria-hidden="true" />
+                      <span>Place Order • {format(grandTotalLKR)}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </section>
+          )}
         </div>
-      </form>
+
+        {/* Right Column: Order Summary Sidebar */}
+        <aside className="lg:col-span-4 bg-white rounded-3xl p-6 sm:p-7 border border-cream-dark shadow-sm space-y-4" aria-labelledby="sidebar-summary-heading">
+          <h2 id="sidebar-summary-heading" className="text-base font-serif font-bold text-green border-b border-cream pb-3">
+            Cart Summary ({cart.length} items)
+          </h2>
+
+          <div className="space-y-3 text-xs text-brandText">
+            <div className="flex justify-between">
+              <span className="text-brandText-muted">Pieces Subtotal</span>
+              <span className="font-semibold text-brandText">{format(cartTotal)}</span>
+            </div>
+
+            <div className="flex justify-between">
+              <span className="text-brandText-muted">Courier Dispatch</span>
+              <span className="font-semibold text-brandText">
+                {shippingFeeLKR === 0 ? (
+                  <span className="text-green font-bold">FREE (Over LKR 25,000)</span>
+                ) : (
+                  format(shippingFeeLKR)
+                )}
+              </span>
+            </div>
+
+            <div className="flex justify-between pt-3 border-t border-cream text-base font-serif font-black text-brandText">
+              <span>Grand Total</span>
+              <span className="text-terracotta text-lg">{format(grandTotalLKR)}</span>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-cream flex items-center gap-2 text-[11px] text-brandText-muted justify-center">
+            <ShieldCheck className="w-4 h-4 text-green shrink-0" aria-hidden="true" />
+            <span>Guaranteed village craft authenticity</span>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

@@ -1,68 +1,73 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { categories } from '../../data/products';
+import categories from '../../data/categories';
 
+/**
+ * CategoryGrid Component
+ * Showcases the 6 core Sri Lankan craft disciplines with photographic cards and overlays.
+ */
 export default function CategoryGrid() {
   return (
-    <section className="py-16 md:py-20 bg-lanka-sand">
+    <section className="py-16 md:py-20 bg-cream" aria-labelledby="heritage-crafts-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-4 border-b border-[#e7e0d2]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 pb-4 border-b border-cream-dark">
           <div>
-            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-lanka-rust block mb-1">
+            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-terracotta block mb-1">
               Island Craft Heritage
             </span>
-            <h2 className="text-3xl font-serif font-black text-lanka-dark tracking-tight">
+            <h2 id="heritage-crafts-heading" className="text-3xl font-serif font-black text-green tracking-tight">
               Explore Heritage Crafts
             </h2>
-            <p className="text-xs text-gray-600 mt-1 max-w-xl">
+            <p className="text-xs text-brandText-muted mt-1 max-w-xl">
               Preserving century-old traditions across island regions: tea, textiles, wood, and brass.
             </p>
           </div>
 
           <Link
             to="/shop"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-lanka-rust hover:text-lanka-rustHover mt-3 sm:mt-0 group"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-terracotta hover:text-terracotta-hover mt-3 sm:mt-0 group focus-visible:ring-1 focus-visible:ring-terracotta rounded"
           >
             <span>View all Craft Disciplines</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
           </Link>
         </div>
 
-        {/* 6 Category Image Cards with Rich Dark Overlays */}
+        {/* 6 Category Image Cards with Rich Overlays */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {categories.map((cat) => (
             <Link
-              key={cat.name}
+              key={cat.id || cat.name}
               to={`/shop?category=${encodeURIComponent(cat.name)}`}
-              className="group relative h-64 sm:h-72 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-end p-6 border border-stone-200"
+              className="group relative h-64 sm:h-72 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-end p-6 border border-cream-dark focus-visible:ring-2 focus-visible:ring-terracotta"
             >
               {/* Card Photo */}
               <img
                 src={cat.image}
                 alt={cat.name}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-lanka-darker/95 via-lanka-dark/60 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-green-dark/95 via-green/60 to-transparent" />
 
               {/* Tag / Category Badge */}
               <div className="relative z-10 space-y-1.5">
-                <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-lanka-gold bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/10">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-widest text-gold bg-black/40 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/10">
                   {cat.tagline}
                 </span>
 
-                <h3 className="text-xl font-serif font-bold text-white group-hover:text-lanka-gold transition">
+                <h3 className="text-xl font-serif font-bold text-white group-hover:text-gold transition">
                   {cat.name}
                 </h3>
 
-                <p className="text-xs text-gray-300 line-clamp-2 leading-relaxed font-sans">
+                <p className="text-xs text-cream/80 line-clamp-2 leading-relaxed font-sans">
                   {cat.description}
                 </p>
 
-                <div className="pt-2 flex items-center justify-between text-[11px] font-bold text-white/80">
+                <div className="pt-2 flex items-center justify-between text-[11px] font-bold text-white/90">
                   <span>{cat.count} Masterworks</span>
-                  <span className="text-lanka-gold group-hover:translate-x-1 transition">&rarr;</span>
+                  <span className="text-gold group-hover:translate-x-1 transition-transform" aria-hidden="true">&rarr;</span>
                 </div>
               </div>
             </Link>

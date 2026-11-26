@@ -1,54 +1,57 @@
 import React from 'react';
-import { Search, Compass, ShoppingBag } from 'lucide-react';
 
+/**
+ * HowItWorks Component
+ * Demonstrates the 3-step transparent connection from village studios to the collector's doorstep.
+ */
 export default function HowItWorks() {
   const steps = [
     {
-      step: "01",
-      icon: Search,
-      title: "Discover Unique Crafts",
-      description: "Browse masterfully handmade ceramics, woven textiles, joinery, and metals from independent studios across the globe."
+      number: "1",
+      title: "Discover & Choose",
+      desc: "Browse authenticated masterworks, single-estate teas, and textiles from island cooperatives.",
     },
     {
-      step: "02",
-      icon: Compass,
-      title: "Meet the Maker",
-      description: "Read artisan stories, inspect material provenance, and understand the cultural heritage and craftsmanship behind each piece."
+      number: "2",
+      title: "Crafted & Packed with Care",
+      desc: "Makers hand-inspect each piece and carefully prepare it using eco-friendly natural padding.",
     },
     {
-      step: "03",
-      icon: ShoppingBag,
-      title: "Support Directly",
-      description: "Order securely in your local currency. The maker carefully boxes and dispatches your piece directly from their studio."
-    }
+      number: "3",
+      title: "Delivered to Your Door",
+      desc: "Tracked air express delivery to your home anywhere in the world with fair trade provenance certificate.",
+    },
   ];
 
   return (
-    <section className="py-20 bg-white">
+    <section className="py-20 bg-cream border-b border-cream-dark" aria-labelledby="how-it-works-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-xl mx-auto mb-16">
-          <span className="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+          <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-terracotta block mb-2">
             Simple & Transparent
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight mt-3">How CraftVibe Works</h2>
+          <h2 id="how-it-works-heading" className="text-3xl sm:text-4xl font-serif font-black text-green tracking-tight">
+            Connecting You to Village Studios in 3 Steps
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-          {steps.map((s, index) => {
-            const Icon = s.icon;
-            return (
-              <div key={index} className="relative p-8 rounded-3xl bg-stone-50 border border-stone-200/80">
-                <span className="text-5xl font-black text-stone-200/70 absolute top-6 right-6">
-                  {s.step}
-                </span>
-                <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mb-6 shadow-md">
-                  <Icon className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">{s.title}</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">{s.description}</p>
+          {/* Connector horizontal line for desktop */}
+          <div className="hidden md:block absolute top-7 left-1/6 right-1/6 h-0.5 bg-cream-dark -z-0" />
+
+          {steps.map((s, idx) => (
+            <div key={idx} className="relative z-10 text-center px-4 space-y-4">
+              <div className="w-14 h-14 rounded-full bg-green text-white font-serif font-bold text-xl flex items-center justify-center mx-auto shadow-md border-4 border-cream">
+                {s.number}
               </div>
-            );
-          })}
+              <h3 className="font-serif font-bold text-brandText text-lg">
+                {s.title}
+              </h3>
+              <p className="text-xs text-brandText-muted leading-relaxed max-w-xs mx-auto">
+                {s.desc}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
