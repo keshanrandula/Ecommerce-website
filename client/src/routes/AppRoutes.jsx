@@ -77,6 +77,7 @@ export default function AppRoutes() {
         <Route element={<DashboardLayout role="artisan" />}>
           <Route path="/artisan/dashboard" element={<ArtisanDashboard />} />
           <Route path="/artisan/add-product" element={<AddProduct />} />
+          <Route path="/artisan/edit-product/:id" element={<AddProduct />} />
           <Route path="/artisan/my-products" element={<MyProducts />} />
           <Route path="/artisan/orders" element={<ArtisanOrders />} />
         </Route>
