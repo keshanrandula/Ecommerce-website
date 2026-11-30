@@ -1,21 +1,50 @@
 import axios from 'axios';
 
+/**
+ * Axios API Instance with Centralized JWT Interceptor
+ * Base URL defaults to VITE_API_URL or local Express backend on port 5000.
+ */
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 10000,
 });
 
+/**
+ * Request Interceptor
+ * Automatically injects the active JWT token into the Authorization header.
+ */
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token =
+      localStorage.getItem('lankacraft_token') ||
+      localStorage.getItem('token');
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
   (error) => Promise.reject(error)
+);
+
+/**
+ * Response Interceptor
+ * Standardizes API responses and catches 401 Unauthorized errors to clear stale sessions.
+ */
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      // Clear token if expired or invalid
+      localStorage.removeItem('lankacraft_token');
+      localStorage.removeItem('lankacraft_user');
+      localStorage.removeItem('token');
+    }
+    return Promise.reject(error);
+  }
 );
 
 export default api;

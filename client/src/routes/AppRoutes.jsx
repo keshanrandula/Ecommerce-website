@@ -24,6 +24,8 @@ import ArtisanOrders from '../pages/artisan/Orders';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import ManageArtisans from '../pages/admin/ManageArtisans';
 import ManageProducts from '../pages/admin/ManageProducts';
+import ManageOrders from '../pages/admin/ManageOrders';
+import ManageUsers from '../pages/admin/ManageUsers';
 
 /**
  * 404 Not Found View
@@ -89,6 +91,8 @@ export default function AppRoutes() {
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/manage-artisans" element={<ManageArtisans />} />
           <Route path="/admin/manage-products" element={<ManageProducts />} />
+          <Route path="/admin/manage-orders" element={<ManageOrders />} />
+          <Route path="/admin/manage-users" element={<ManageUsers />} />
         </Route>
       </Route>
     </Routes>

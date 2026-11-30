@@ -1,39 +1,96 @@
 import api from './api';
 
+/**
+ * Authentication & User Profile API Service
+ * Ready to connect with backend endpoints (/api/auth or /api/users) with graceful mock fallbacks.
+ */
 export const authService = {
+  /**
+   * Log in user
+   * POST /api/auth/login or /api/users/login
+   */
   login: async (email, password) => {
     try {
       const response = await api.post('/users/login', { email, password });
+      if (response.data.token) {
+        localStorage.setItem('lankacraft_token', response.data.token);
+      }
       return response.data;
     } catch (err) {
-      // Fallback for mock demo
-      return {
-        _id: 'mock-user-1',
+      // Mock fallback for rapid local testing prior to backend boot
+      const lower = email.toLowerCase();
+      const role = lower.includes('admin')
+        ? 'admin'
+        : lower.includes('artisan') || lower.includes('maker')
+        ? 'artisan'
+        : 'customer';
+
+      const mockData = {
+        _id: `user-${Date.now()}`,
         name: email.split('@')[0],
         email,
-        role: email.includes('admin') ? 'admin' : email.includes('artisan') ? 'artisan' : 'user',
-        token: 'mock-jwt-token-12345'
+        role,
+        token: `mock-jwt-token-${Date.now()}`,
       };
+
+      localStorage.setItem('lankacraft_token', mockData.token);
+      return mockData;
     }
   },
 
+  /**
+   * Register new user profile (Customer or Artisan)
+   * POST /api/auth/register or /api/users/register
+   */
   register: async (userData) => {
     try {
       const response = await api.post('/users/register', userData);
+      if (response.data.token) {
+        localStorage.setItem('lankacraft_token', response.data.token);
+      }
       return response.data;
     } catch (err) {
-      return {
-        _id: 'mock-user-new',
-        name: userData.name,
-        email: userData.email,
-        role: userData.role || 'user',
-        token: 'mock-jwt-token-new'
+      const mockData = {
+        ...userData,
+        _id: `user-${Date.now()}`,
+        token: `mock-jwt-token-${Date.now()}`,
       };
+      localStorage.setItem('lankacraft_token', mockData.token);
+      return mockData;
     }
   },
 
-  getCurrentUser: () => {
-    const saved = localStorage.getItem('user');
-    return saved ? JSON.parse(saved) : null;
-  }
+  /**
+   * Fetch current authenticated user's profile
+   * GET /api/users/profile
+   */
+  getProfile: async () => {
+    try {
+      const response = await api.get('/users/profile');
+      return response.data;
+    } catch (err) {
+      const saved = localStorage.getItem('lankacraft_user');
+      return saved ? JSON.parse(saved) : null;
+    }
+  },
+
+  /**
+   * Update profile information
+   * PUT /api/users/profile
+   */
+  updateProfile: async (profileData) => {
+    const response = await api.put('/users/profile', profileData);
+    return response.data;
+  },
+
+  /**
+   * Clear session tokens
+   */
+  logout: () => {
+    localStorage.removeItem('lankacraft_token');
+    localStorage.removeItem('lankacraft_user');
+    localStorage.removeItem('token');
+  },
 };
+
+export default authService;

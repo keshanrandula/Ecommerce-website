@@ -44,6 +44,8 @@ export default function DashboardLayout({ role = 'artisan' }) {
     { name: 'Admin Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
     { name: 'Manage Artisans', path: '/admin/manage-artisans', icon: Users },
     { name: 'Catalogue Moderation', path: '/admin/manage-products', icon: Package },
+    { name: 'Platform Orders', path: '/admin/manage-orders', icon: ShoppingCart },
+    { name: 'User Directory', path: '/admin/manage-users', icon: ShieldCheck },
   ];
 
   const navItems = role === 'admin' ? adminNav : artisanNav;
