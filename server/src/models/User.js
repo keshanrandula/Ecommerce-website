@@ -3,20 +3,54 @@ import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
-    role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    name: {
+      type: String,
+      required: [true, 'Full name is required'],
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: [true, 'Email address is required'],
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: {
+      type: String,
+      required: [true, 'Password is required'],
+      minlength: [6, 'Password must be at least 6 characters'],
+      select: false,
+    },
+    phone: {
+      type: String,
+      trim: true,
+    },
+    role: {
+      type: String,
+      enum: ['customer', 'artisan', 'admin', 'user'],
+      default: 'customer',
+    },
+    status: {
+      type: String,
+      enum: ['Active', 'Suspended'],
+      default: 'Active',
+    },
+    avatar: {
+      type: String,
+      default: '',
+    },
     address: {
-      street: String,
-      city: String,
-      postalCode: String,
-      country: String,
+      street: { type: String, default: '' },
+      city: { type: String, default: '' },
+      postalCode: { type: String, default: '' },
+      province: { type: String, default: 'Western Province' },
+      country: { type: String, default: 'Sri Lanka' },
     },
   },
   { timestamps: true }
 );
 
+// Hash password before saving when modified
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
   const salt = await bcrypt.genSalt(10);
@@ -24,8 +58,9 @@ userSchema.pre('save', async function (next) {
   next();
 });
 
+// Compare candidate password with hashed password
 userSchema.methods.matchPassword = async function (enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
+  return bcrypt.compare(enteredPassword, this.password);
 };
 
 const User = mongoose.model('User', userSchema);

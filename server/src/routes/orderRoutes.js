@@ -1,39 +1,48 @@
 import express from 'express';
-import Order from '../models/Order.js';
+import {
+  createOrder,
+  getOrderById,
+  getMyOrders,
+  getArtisanOrders,
+  getAllOrders,
+  updateOrderStatus,
+  releaseEscrow,
+} from '../controllers/orderController.js';
+import { protect } from '../middleware/authMiddleware.js';
+import { authorize } from '../middleware/roleMiddleware.js';
+import {
+  validateRequiredFields,
+  validateObjectId,
+} from '../middleware/validateMiddleware.js';
 
 const router = express.Router();
 
-// GET /api/orders
-router.get('/', async (req, res) => {
-  try {
-    const orders = await Order.find({}).populate('user', 'id name email');
-    res.json(orders);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
+router
+  .route('/')
+  .get(protect, authorize('admin'), getAllOrders)
+  .post(
+    protect,
+    validateRequiredFields(['orderItems', 'shippingAddress']),
+    createOrder
+  );
 
-// POST /api/orders
-router.post('/', async (req, res) => {
-  try {
-    const { user, orderItems, shippingAddress, paymentMethod, totalPrice } = req.body;
-    if (!orderItems || orderItems.length === 0) {
-      return res.status(400).json({ message: 'No order items' });
-    }
+router.get('/my-orders', protect, getMyOrders);
+router.get('/artisan', protect, authorize('artisan', 'admin'), getArtisanOrders);
 
-    const order = new Order({
-      user,
-      orderItems,
-      shippingAddress,
-      paymentMethod,
-      totalPrice,
-    });
-
-    const createdOrder = await order.save();
-    res.status(201).json(createdOrder);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
+router.get('/:id', protect, validateObjectId('id'), getOrderById);
+router.patch(
+  '/:id/status',
+  protect,
+  authorize('artisan', 'admin'),
+  validateObjectId('id'),
+  updateOrderStatus
+);
+router.patch(
+  '/:id/escrow',
+  protect,
+  authorize('admin'),
+  validateObjectId('id'),
+  releaseEscrow
+);
 
 export default router;
