@@ -1,0 +1,53 @@
+services:
+  # Local MongoDB Database (Optional: remove or ignore when using MongoDB Atlas)
+  mongo:
+    image: mongo:7
+    container_name: lankacraft-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Express Backend REST API
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: lankacraft-server
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./server/.env
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      CLIENT_URL: http://localhost:3000
+      # To switch to MongoDB Atlas later, set MONGO_URI in root .env or replace the fallback below
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/lankacraft_db}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # React + Vite Frontend (served with Nginx on port 3000)
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:5000/api
+    container_name: lankacraft-client
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+
+volumes:
+  mongo_data:
