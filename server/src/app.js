@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
 
 import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productRoutes.js';
@@ -13,6 +15,20 @@ import { getCategories } from './controllers/productController.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 const app = express();
+
+// Security Headers
+app.use(helmet());
+
+// Rate Limiting (100 requests per 15 minutes per IP on /api routes)
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: 'Too many requests from this IP, please try again after 15 minutes.',
+  },
+});
 
 // Core Middleware
 app.use(
@@ -27,6 +43,8 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
+
+app.use('/api', apiLimiter);
 
 // Health Check Endpoint
 app.get('/api/health', (req, res) => {
