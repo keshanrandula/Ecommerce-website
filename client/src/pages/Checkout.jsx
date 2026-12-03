@@ -48,7 +48,6 @@ export default function Checkout() {
     streetAddress: '',
     city: '',
     postalCode: '',
-    province: 'Western Province',
     country: 'Sri Lanka',
     specialNotes: '',
   });
@@ -399,7 +398,7 @@ export default function Checkout() {
                 {errors.streetAddress && <p className="text-[11px] text-rose-600 mt-1">{errors.streetAddress}</p>}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="checkout-city" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
                     City / Town *
@@ -434,26 +433,6 @@ export default function Checkout() {
                     }`}
                   />
                   {errors.postalCode && <p className="text-[11px] text-rose-600 mt-1">{errors.postalCode}</p>}
-                </div>
-
-                <div>
-                  <label htmlFor="checkout-province" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
-                    Province / State
-                  </label>
-                  <select
-                    id="checkout-province"
-                    value={shippingData.province}
-                    onChange={(e) => setShippingData({ ...shippingData, province: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-white text-xs text-brandText focus:outline-none focus:ring-1 focus:ring-terracotta cursor-pointer"
-                  >
-                    <option value="Western Province">Western Province</option>
-                    <option value="Central Province">Central Province</option>
-                    <option value="Southern Province">Southern Province</option>
-                    <option value="North Western Province">North Western Province</option>
-                    <option value="Sabaragamuwa Province">Sabaragamuwa Province</option>
-                    <option value="Uva Province">Uva Province</option>
-                    <option value="Other">Other / International State</option>
-                  </select>
                 </div>
               </div>
 
