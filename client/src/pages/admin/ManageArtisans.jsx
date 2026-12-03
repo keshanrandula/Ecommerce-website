@@ -54,7 +54,6 @@ export default function ManageArtisans() {
 
   const [activeTab, setActiveTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [toastMessage, setToastMessage] = useState(null);
   const [selectedArtisanForModal, setSelectedArtisanForModal] = useState(null);
 
   // Filtered List
@@ -102,19 +101,6 @@ export default function ManageArtisans() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Toast Feedback */}
-      {toastMessage && (
-        <div className="p-3 bg-green text-white text-xs font-bold rounded-2xl shadow-md flex items-center justify-between animate-fade-in">
-          <div className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-gold" />
-            <span>{toastMessage}</span>
-          </div>
-          <button onClick={() => setToastMessage(null)} className="text-white hover:text-gold text-xs">
-            ✕
-          </button>
-        </div>
-      )}
-
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

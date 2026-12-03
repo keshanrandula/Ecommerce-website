@@ -47,4 +47,21 @@ api.interceptors.response.use(
   }
 );
 
+/**
+ * Shared Service Wrapper
+ * Executes an API call, propagates real backend HTTP error messages,
+ * and falls back gracefully when the backend is offline.
+ */
+export const withApiFallback = async (requestFn, fallbackFn, defaultError = 'Request failed') => {
+  try {
+    const response = await requestFn();
+    return response.data;
+  } catch (err) {
+    if (err.response) {
+      throw new Error(err.response.data?.message || defaultError);
+    }
+    return fallbackFn();
+  }
+};
+
 export default api;

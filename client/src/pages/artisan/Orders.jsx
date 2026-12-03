@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import { useCurrency } from '../../context/CurrencyContext';
+import { getOrderStatusBadge } from '../../utils/statusStyles';
 import orderService from '../../services/orderService';
 import {
   ShoppingCart,
@@ -24,7 +25,6 @@ export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('All');
-  const [toastMessage, setToastMessage] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -38,7 +38,7 @@ export default function Orders() {
         }
       } catch (err) {
         if (isMounted) {
-          setToastMessage(err.message || 'Could not load studio orders.');
+          toast.error(err.message || 'Could not load studio orders.');
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -59,25 +59,6 @@ export default function Orders() {
     'Cancelled',
   ];
 
-  const getStatusBadge = (status) => {
-    switch (status) {
-      case 'Pending':
-        return 'bg-amber-100 text-amber-800 border-amber-300';
-      case 'In Production':
-      case 'Processing':
-        return 'bg-blue-100 text-blue-800 border-blue-300';
-      case 'Dispatched':
-      case 'Shipped':
-        return 'bg-purple-100 text-purple-800 border-purple-300';
-      case 'Delivered':
-        return 'bg-green/10 text-green border-green/30';
-      case 'Cancelled':
-        return 'bg-rose-100 text-rose-800 border-rose-300';
-      default:
-        return 'bg-cream text-brandText border-cream-dark';
-    }
-  };
-
   const handleStatusChange = async (orderId, newStatus) => {
     try {
       await orderService.updateOrderStatus(orderId, newStatus);
@@ -97,18 +78,6 @@ export default function Orders() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {toastMessage && (
-        <div className="p-3 bg-green text-white text-xs font-bold rounded-2xl shadow-md flex items-center justify-between animate-fade-in">
-          <div className="flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-gold" />
-            <span>{toastMessage}</span>
-          </div>
-          <button onClick={() => setToastMessage(null)} className="text-white hover:text-gold text-xs">
-            ✕
-          </button>
-        </div>
-      )}
-
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-terracotta block mb-1">
@@ -213,7 +182,7 @@ export default function Orders() {
                       <select
                         value={ord.status}
                         onChange={(e) => handleStatusChange(oid, e.target.value)}
-                        className={`text-xs font-bold border rounded-xl pl-3 pr-8 py-1.5 appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-terracotta ${getStatusBadge(
+                        className={`text-xs font-bold border rounded-xl pl-3 pr-8 py-1.5 appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-terracotta ${getOrderStatusBadge(
                           ord.status
                         )}`}
                       >

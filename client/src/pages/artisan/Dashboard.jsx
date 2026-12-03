@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useCurrency } from '../../context/CurrencyContext';
+import { getOrderStatusBadge } from '../../utils/statusStyles';
 import artisanService from '../../services/artisanService';
 import {
   DollarSign,
@@ -90,22 +91,6 @@ export default function Dashboard() {
       badgeBg: 'bg-cream-dark text-green',
     },
   ];
-
-  const getStatusClass = (status) => {
-    switch (status) {
-      case 'Pending':
-      case 'Processing':
-        return 'bg-amber-100 text-amber-800 border-amber-200';
-      case 'In Production':
-      case 'Dispatched':
-      case 'Shipped':
-        return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'Delivered':
-        return 'bg-green/10 text-green border-green/20';
-      default:
-        return 'bg-cream text-brandText border-cream-dark';
-    }
-  };
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -233,7 +218,7 @@ export default function Dashboard() {
                             </span>
                             <span className="text-[10px] text-brandText-light">• {orderDate}</span>
                             <span
-                              className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${getStatusClass(
+                              className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${getOrderStatusBadge(
                                 ord.status
                               )}`}
                             >

@@ -38,7 +38,6 @@ export default function AddProduct() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [toastMessage, setToastMessage] = useState(null);
 
   const samplePresets = [
     {
@@ -219,13 +218,6 @@ export default function AddProduct() {
           Showcase ancestral techniques, materials, and fair-trade pricing to world collectors
         </p>
       </div>
-
-      {toastMessage && (
-        <div className="p-3 bg-green text-white text-xs font-bold rounded-2xl shadow-md flex items-center gap-2 animate-fade-in">
-          <CheckCircle className="w-4 h-4 text-gold" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
 
       {serverError && (
         <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-700 font-medium" role="alert">

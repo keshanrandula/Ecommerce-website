@@ -1,63 +1,28 @@
-import api from './api';
+import api, { withApiFallback } from './api';
 import { artisans as mockArtisans } from '../data/artisans';
 
 /**
  * Artisan Profiles & Vetting Service
- * Handles listing master makers, retrieving public workshop portfolios, and administrative approval.
+ * Handles listing master makers, studio stats, and administrative approval.
  */
 export const artisanService = {
-  /**
-   * Fetch aggregated studio dashboard stats for the logged-in artisan
-   * GET /api/artisans/dashboard
-   */
-  getDashboardStats: async () => {
-    try {
-      const response = await api.get('/artisans/dashboard');
-      return response.data;
-    } catch (err) {
-      if (err.response) {
-        throw new Error(err.response.data?.message || 'Failed to load dashboard stats');
-      }
-      return null;
-    }
-  },
+  getDashboardStats: () =>
+    withApiFallback(() => api.get('/artisans/dashboard'), () => null, 'Failed to load dashboard stats'),
 
-  /**
-   * Fetch all registered artisans
-   * GET /api/artisans
-   */
-  getAll: async (params = {}) => {
-    try {
-      const response = await api.get('/artisans', { params });
-      return response.data;
-    } catch (err) {
-      return mockArtisans;
-    }
-  },
+  getAll: (params = {}) =>
+    withApiFallback(() => api.get('/artisans', { params }), () => mockArtisans, 'Failed to load artisans'),
 
-  /**
-   * Fetch single artisan by ID
-   * GET /api/artisans/:id
-   */
-  getById: async (id) => {
-    try {
-      const response = await api.get(`/artisans/${id}`);
-      return response.data;
-    } catch (err) {
-      return mockArtisans.find((a) => a.id === id) || null;
-    }
-  },
+  getById: (id) =>
+    withApiFallback(
+      () => api.get(`/artisans/${id}`),
+      () => mockArtisans.find((a) => a.id === id) || null,
+      'Failed to load artisan profile'
+    ),
 
-  /**
-   * Fetch pending artisan applicants (Admin only)
-   * GET /api/artisans/pending
-   */
-  getPending: async () => {
-    try {
-      const response = await api.get('/artisans/pending');
-      return response.data;
-    } catch (err) {
-      return [
+  getPending: () =>
+    withApiFallback(
+      () => api.get('/artisans/pending'),
+      () => [
         {
           id: 'art-chandana',
           name: 'Chandana Wickramasinghe',
@@ -66,35 +31,23 @@ export const artisanService = {
           location: 'Moratuwa, Western Province',
           status: 'Pending',
         },
-      ];
-    }
-  },
+      ],
+      'Failed to load pending artisans'
+    ),
 
-  /**
-   * Approve or reject artisan onboarding (Admin only)
-   * PATCH /api/artisans/:id/status
-   */
-  updateStatus: async (id, status) => {
-    try {
-      const response = await api.patch(`/artisans/${id}/status`, { status });
-      return response.data;
-    } catch (err) {
-      return { id, status, updated: true };
-    }
-  },
+  updateStatus: (id, status) =>
+    withApiFallback(
+      () => api.patch(`/artisans/${id}/status`, { status }),
+      () => ({ id, status, updated: true }),
+      'Failed to update artisan status'
+    ),
 
-  /**
-   * Toggle Verified Master Heritage Badge (Admin only)
-   * PATCH /api/artisans/:id/verify
-   */
-  toggleVerified: async (id) => {
-    try {
-      const response = await api.patch(`/artisans/${id}/verify`);
-      return response.data;
-    } catch (err) {
-      return { id, verified: true };
-    }
-  },
+  toggleVerified: (id) =>
+    withApiFallback(
+      () => api.patch(`/artisans/${id}/verify`),
+      () => ({ id, verified: true }),
+      'Failed to toggle verification badge'
+    ),
 };
 
 export default artisanService;

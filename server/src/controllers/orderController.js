@@ -16,12 +16,18 @@ export const createOrder = asyncHandler(async (req, res) => {
     throw new Error('No order items provided');
   }
 
+  // Batch fetch all requested products in 1 query and index in a HashMap for O(1) lookup
+  const productIds = [...new Set(orderItems.map((item) => String(item.product || item.id)))];
+  const products = await Product.find({ _id: { $in: productIds } });
+  const productMap = new Map(products.map((p) => [p._id.toString(), p]));
+
   let itemsPrice = 0;
   const resolvedItems = [];
+  const stockDeductions = new Map(); // Aggregate qty per productId in case of duplicate lines
 
   for (const item of orderItems) {
-    const productId = item.product || item.id;
-    const product = await Product.findById(productId);
+    const productId = String(item.product || item.id);
+    const product = productMap.get(productId);
 
     if (!product) {
       res.status(404);
@@ -29,11 +35,13 @@ export const createOrder = asyncHandler(async (req, res) => {
     }
 
     const qty = Math.max(1, Number(item.qty || item.quantity || 1));
-    if (product.countInStock < qty) {
+    const totalQtyForProduct = (stockDeductions.get(productId) || 0) + qty;
+    if (product.countInStock < totalQtyForProduct) {
       res.status(400);
       throw new Error(`Insufficient stock for "${product.name}". Available: ${product.countInStock}`);
     }
 
+    stockDeductions.set(productId, totalQtyForProduct);
     itemsPrice += product.price * qty;
 
     resolvedItems.push({
@@ -44,10 +52,17 @@ export const createOrder = asyncHandler(async (req, res) => {
       product: product._id,
       artisan: product.user,
     });
+  }
 
-    // Deduct stock
-    product.countInStock -= qty;
-    await product.save();
+  // Single atomic bulkWrite to decrement stock across all ordered products
+  const bulkOps = Array.from(stockDeductions.entries()).map(([productId, qty]) => ({
+    updateOne: {
+      filter: { _id: productId, countInStock: { $gte: qty } },
+      update: { $inc: { countInStock: -qty } },
+    },
+  }));
+  if (bulkOps.length > 0) {
+    await Product.bulkWrite(bulkOps);
   }
 
   // Free shipping threshold: LKR 25,000
