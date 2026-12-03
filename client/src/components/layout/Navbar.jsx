@@ -107,6 +107,9 @@ export default function Navbar() {
 
         {/* Desktop Navigation Links */}
         <nav className="hidden lg:flex items-center gap-8 text-xs font-bold uppercase tracking-wider text-brandText" aria-label="Primary Navigation">
+          <Link to="/" className="hover:text-terracotta transition focus-visible:text-terracotta">
+            Home
+          </Link>
           <Link to="/shop" className="hover:text-terracotta transition focus-visible:text-terracotta">
             Shop Crafts
           </Link>
@@ -292,6 +295,9 @@ export default function Navbar() {
 
           {/* Mobile Navigation Links */}
           <nav className="flex flex-col gap-2.5 text-xs font-bold uppercase tracking-wider text-brandText pt-2">
+            <Link to="/" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
+              Home
+            </Link>
             <Link to="/shop" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
               Shop Crafts
             </Link>
