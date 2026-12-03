@@ -1,5 +1,6 @@
 import ArtisanProfile from '../models/ArtisanProfile.js';
 import Product from '../models/Product.js';
+import Order from '../models/Order.js';
 import sendEmail from '../utils/sendEmail.js';
 import { uploadImageBuffer } from '../config/cloudinary.js';
 import { asyncHandler } from '../middleware/errorMiddleware.js';
@@ -47,6 +48,62 @@ export const getArtisanById = asyncHandler(async (req, res) => {
   res.json({
     ...artisan.toObject(),
     products,
+  });
+});
+
+/**
+ * @desc    Get aggregated dashboard stats and recent orders for logged-in artisan
+ * @route   GET /api/artisans/dashboard
+ * @access  Private (artisan, admin)
+ */
+export const getArtisanDashboardStats = asyncHandler(async (req, res) => {
+  const [artisanProfile, myProducts, myOrders] = await Promise.all([
+    ArtisanProfile.findOne({ user: req.user._id }),
+    Product.find({ user: req.user._id }).sort('-createdAt'),
+    Order.find({ 'orderItems.artisan': req.user._id })
+      .populate('user', 'name email')
+      .sort('-createdAt'),
+  ]);
+
+  let totalEarningsLKR = 0;
+  let pendingDispatchCount = 0;
+
+  myOrders.forEach((order) => {
+    if (order.status !== 'Cancelled') {
+      order.orderItems.forEach((item) => {
+        if (item.artisan && item.artisan.toString() === req.user._id.toString()) {
+          totalEarningsLKR += item.price * item.qty;
+        }
+      });
+    }
+    if (['Pending', 'Processing', 'In Production'].includes(order.status)) {
+      pendingDispatchCount += 1;
+    }
+  });
+
+  const lowStockProducts = myProducts
+    .filter((p) => p.countInStock <= 5)
+    .slice(0, 5)
+    .map((p) => ({
+      id: p._id,
+      name: p.name,
+      category: p.category,
+      stock: p.countInStock,
+    }));
+
+  res.json({
+    studioName: artisanProfile?.brandName || `${req.user.name}'s Studio`,
+    status: artisanProfile?.status || 'Pending',
+    isVerified: Boolean(artisanProfile?.isVerified),
+    totalEarningsLKR,
+    ordersCount: myOrders.length,
+    pendingDispatchCount,
+    activeProductsCount: myProducts.length,
+    lowStockCount: lowStockProducts.length,
+    lowStockProducts,
+    rating: artisanProfile?.rating || 5.0,
+    reviewsCount: artisanProfile?.reviewsCount || 0,
+    recentOrders: myOrders.slice(0, 5),
   });
 });
 

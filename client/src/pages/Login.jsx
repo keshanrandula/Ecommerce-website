@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import authService from '../services/authService';
 import { validateEmail, validatePassword } from '../utils/validators';
 import { Sparkles, Eye, EyeOff, Lock, Mail, ArrowRight, ShieldCheck } from 'lucide-react';
 
@@ -60,8 +61,8 @@ export default function Login() {
     }
   };
 
-  // Standard Form Submit
-  const handleSubmit = (e) => {
+  // Standard Form Submit -> calls backend POST /api/auth/login
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError('');
 
@@ -69,76 +70,68 @@ export default function Login() {
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      // Mock login: infer role from email or default to customer
-      const lowerEmail = email.toLowerCase().trim();
-      let detectedRole = 'customer';
-      let displayName = email.split('@')[0];
-
-      if (lowerEmail.includes('artisan') || lowerEmail.includes('maker')) {
-        detectedRole = 'artisan';
-        displayName = 'Sunil Fernando';
-      } else if (lowerEmail.includes('admin')) {
-        detectedRole = 'admin';
-        displayName = 'Guild Administrator';
-      } else {
-        detectedRole = 'customer';
-        displayName = displayName.charAt(0).toUpperCase() + displayName.slice(1);
-      }
-
-      const userData = {
-        _id: `user-${Date.now()}`,
-        name: displayName,
-        email: lowerEmail,
-        role: detectedRole,
-        token: `mock-jwt-token-${Date.now()}`,
-        rememberMe,
-      };
-
-      login(userData);
+    try {
+      const userData = await authService.login(email.trim().toLowerCase(), password);
+      login({ ...userData, rememberMe });
+      redirectByRole(userData.role);
+    } catch (err) {
+      setServerError(err.message || 'Invalid email or password.');
+    } finally {
       setIsSubmitting(false);
-      redirectByRole(detectedRole);
-    }, 600);
+    }
   };
 
-  // Quick 1-Click Demo Login
-  const handleDemoLogin = (role) => {
+  // Quick 1-Click Demo Login (uses seeded backend accounts when server is online)
+  const handleDemoLogin = async (role) => {
     setServerError('');
     setIsSubmitting(true);
 
-    const demoProfiles = {
-      customer: {
-        _id: 'demo-customer-01',
-        name: 'Kasun Jayasuriya',
-        email: 'collector@lankacraft.lk',
-        role: 'customer',
-        token: 'demo-customer-jwt-token',
-      },
-      artisan: {
-        _id: 'demo-artisan-01',
-        name: 'Sunil Fernando',
-        email: 'artisan@lankacraft.lk',
-        role: 'artisan',
-        token: 'demo-artisan-jwt-token',
-        craft: 'Traditional Dumbara Weaving',
-        region: 'Kandy Heritage Valley',
-      },
-      admin: {
-        _id: 'demo-admin-01',
-        name: 'Anula Perera',
-        email: 'admin@lankacraft.lk',
-        role: 'admin',
-        token: 'demo-admin-jwt-token',
-      },
+    const seededCredentials = {
+      customer: 'collector@lankacraft.lk',
+      artisan: 'rohini@lankacraft.lk',
+      admin: 'admin@lankacraft.lk',
     };
 
-    const selectedProfile = demoProfiles[role] || demoProfiles.customer;
-
-    setTimeout(() => {
+    try {
+      const userData = await authService.login(
+        seededCredentials[role] || seededCredentials.customer,
+        'password123'
+      );
+      login(userData);
+      redirectByRole(userData.role);
+    } catch {
+      const fallbackProfiles = {
+        customer: {
+          _id: 'demo-customer-01',
+          name: 'Kasun Jayasuriya',
+          email: 'collector@lankacraft.lk',
+          role: 'customer',
+          token: 'demo-customer-jwt-token',
+        },
+        artisan: {
+          _id: 'demo-artisan-01',
+          name: 'Rohini Jayawardena',
+          email: 'rohini@lankacraft.lk',
+          role: 'artisan',
+          token: 'demo-artisan-jwt-token',
+          studioName: 'Dumbara Heritage Looms',
+          craftDiscipline: 'Dumbara Geometric Weaving',
+          region: 'Dumbara Valley, Kandy',
+        },
+        admin: {
+          _id: 'demo-admin-01',
+          name: 'Anula Perera',
+          email: 'admin@lankacraft.lk',
+          role: 'admin',
+          token: 'demo-admin-jwt-token',
+        },
+      };
+      const selectedProfile = fallbackProfiles[role] || fallbackProfiles.customer;
       login(selectedProfile);
-      setIsSubmitting(false);
       redirectByRole(selectedProfile.role);
-    }, 400);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

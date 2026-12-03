@@ -1,31 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { categories } from '../../data/categories';
-import { products } from '../../data/products';
-import { productService } from '../../services/productService';
+import productService from '../../services/productService';
 import {
   Upload,
   Image as ImageIcon,
   ArrowLeft,
-  CheckCircle,
   Sparkles,
-  Info,
-  DollarSign,
-  Package,
+  CheckCircle,
 } from 'lucide-react';
 
 /**
  * AddProduct / EditProduct Component
- * Unified form supporting both listing a new creation and editing an existing one.
- * Includes interactive image file preview, heritage category select, price in LKR, stock count,
- * authentic materials, and craft provenance story.
+ * Unified form supporting both listing a new creation and editing an existing one via backend REST API.
+ * Supports local image file upload (multipart FormData) as well as direct photography URLs.
  */
 export default function AddProduct() {
   const { id } = useParams();
   const navigate = useNavigate();
   const isEditMode = Boolean(id);
 
-  // Form State
   const [formData, setFormData] = useState({
     name: '',
     category: categories[0]?.name || 'Dumbara Weaving',
@@ -38,12 +32,13 @@ export default function AddProduct() {
     description: '',
   });
 
+  const [selectedFile, setSelectedFile] = useState(null);
   const [previewImage, setPreviewImage] = useState('');
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Sample Heritage Photo Presets for quick mock testing
   const samplePresets = [
     {
       label: 'Dumbara Weaving',
@@ -63,28 +58,41 @@ export default function AddProduct() {
     },
   ];
 
-  // If editing, populate with existing product data
+  // Populate fields when editing an existing product from backend
   useEffect(() => {
-    if (isEditMode) {
-      const existing = products.find((p) => p.id === id);
-      if (existing) {
-        setFormData({
-          name: existing.name || '',
-          category: existing.category || categories[0]?.name,
-          price: existing.price?.toString() || '',
-          countInStock: existing.countInStock?.toString() || '5',
-          image: existing.image || '',
-          materials: Array.isArray(existing.materials) ? existing.materials.join(', ') : existing.materials || '',
-          dimensions: existing.dimensions || '',
-          region: existing.location || 'Central Province (Kandy)',
-          description: existing.description || '',
-        });
-        setPreviewImage(existing.image || '');
+    if (!isEditMode) return;
+    let isMounted = true;
+
+    async function loadExistingProduct() {
+      try {
+        const existing = await productService.getById(id);
+        if (isMounted && existing) {
+          setFormData({
+            name: existing.name || '',
+            category: existing.category || categories[0]?.name,
+            price: existing.price?.toString() || '',
+            countInStock: existing.countInStock?.toString() || '5',
+            image: existing.image || '',
+            materials: Array.isArray(existing.materials)
+              ? existing.materials.join(', ')
+              : existing.materials || '',
+            dimensions: existing.dimensions || '',
+            region: existing.location || 'Central Province (Kandy)',
+            description: existing.description || '',
+          });
+          setPreviewImage(existing.image || '');
+        }
+      } catch (err) {
+        if (isMounted) setServerError(err.message || 'Could not load product details.');
       }
     }
+
+    loadExistingProduct();
+    return () => {
+      isMounted = false;
+    };
   }, [id, isEditMode]);
 
-  // Handle Form Input Change
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -92,72 +100,101 @@ export default function AddProduct() {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
     if (name === 'image') {
+      setSelectedFile(null);
       setPreviewImage(value);
     }
   };
 
-  // Handle Local File Upload Preview
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
+      setSelectedFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewImage(reader.result);
-        setFormData((prev) => ({ ...prev, image: reader.result }));
       };
       reader.readAsDataURL(file);
     }
   };
 
-  // Form Validation
   const validate = () => {
     const errs = {};
     if (!formData.name.trim()) errs.name = 'Piece title is required.';
     if (!formData.category) errs.category = 'Please select a heritage craft category.';
     if (!formData.price || parseFloat(formData.price) <= 0) errs.price = 'Valid price in LKR is required.';
-    if (!formData.countInStock || parseInt(formData.countInStock, 10) < 0) {
+    if (formData.countInStock === '' || parseInt(formData.countInStock, 10) < 0) {
       errs.countInStock = 'Stock availability is required.';
     }
-    if (!formData.materials.trim()) errs.materials = 'Primary materials are required (e.g. Kaduru wood, organic cotton).';
-    if (!formData.description.trim()) errs.description = 'Craft story & technique details are required.';
+    if (!formData.materials.trim()) {
+      errs.materials = 'Primary materials are required (e.g. Kaduru wood, organic cotton).';
+    }
+    if (!formData.description.trim()) {
+      errs.description = 'Craft story & technique details are required.';
+    }
 
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  // Submit Handler
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setServerError('');
     if (!validate()) return;
 
     setIsSubmitting(true);
 
-    const submissionPayload = {
-      ...formData,
-      price: parseFloat(formData.price),
-      countInStock: parseInt(formData.countInStock, 10),
-      materials: formData.materials.split(',').map((m) => m.trim()),
-      image: previewImage || samplePresets[0].url,
-      images: [previewImage || samplePresets[0].url],
-    };
+    try {
+      let payload;
 
-    if (isEditMode) {
-      // Mock update
-      setToastMessage(`"${formData.name}" has been updated successfully!`);
-    } else {
-      await productService.create(submissionPayload);
-      setToastMessage(`"${formData.name}" has been published to the marketplace!`);
-    }
+      if (selectedFile) {
+        payload = new FormData();
+        payload.append('name', formData.name.trim());
+        payload.append('category', formData.category);
+        payload.append('price', parseFloat(formData.price));
+        payload.append('countInStock', parseInt(formData.countInStock, 10));
+        payload.append('materials', formData.materials);
+        payload.append('dimensions', formData.dimensions);
+        payload.append('location', formData.region);
+        payload.append('description', formData.description.trim());
+        payload.append('image', selectedFile);
+      } else {
+        const imageUrl = formData.image.trim() || previewImage || samplePresets[0].url;
+        payload = {
+          name: formData.name.trim(),
+          category: formData.category,
+          price: parseFloat(formData.price),
+          countInStock: parseInt(formData.countInStock, 10),
+          materials: formData.materials
+            .split(',')
+            .map((m) => m.trim())
+            .filter(Boolean),
+          dimensions: formData.dimensions,
+          location: formData.region,
+          description: formData.description.trim(),
+          image: imageUrl,
+          images: [imageUrl],
+        };
+      }
 
-    setTimeout(() => {
+      if (isEditMode) {
+        await productService.update(id, payload);
+        setToastMessage(`"${formData.name}" updated successfully!`);
+      } else {
+        await productService.create(payload);
+        setToastMessage(`"${formData.name}" published to the marketplace!`);
+      }
+
+      setTimeout(() => {
+        navigate('/artisan/my-products');
+      }, 700);
+    } catch (err) {
+      setServerError(err.message || 'Failed to save creation. Please check your inputs.');
       setIsSubmitting(false);
-      navigate('/artisan/my-products');
-    }, 900);
+    }
   };
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* Return to Inventory button */}
       <Link
         to="/artisan/my-products"
         className="inline-flex items-center gap-2 text-xs font-bold text-brandText-muted hover:text-green transition"
@@ -166,7 +203,6 @@ export default function AddProduct() {
         <span>Return to Studio Inventory</span>
       </Link>
 
-      {/* Page Heading */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-cream-dark pb-4">
         <div>
           <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-terracotta block mb-1">
@@ -181,15 +217,27 @@ export default function AddProduct() {
         </p>
       </div>
 
+      {toastMessage && (
+        <div className="p-3 bg-green text-white text-xs font-bold rounded-2xl shadow-md flex items-center gap-2 animate-fade-in">
+          <CheckCircle className="w-4 h-4 text-gold" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {serverError && (
+        <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-700 font-medium" role="alert">
+          {serverError}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-8" noValidate>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: BASIC INFO, PRICING, SPECS (7 cols) */}
+          {/* LEFT COLUMN */}
           <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-cream-dark shadow-sm space-y-5">
             <h2 className="text-base font-serif font-bold text-green border-b border-cream pb-3">
               1. Creation Details & Craft Classification
             </h2>
 
-            {/* Piece Title */}
             <div>
               <label htmlFor="craft-name" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
                 Piece Title *
@@ -208,7 +256,6 @@ export default function AddProduct() {
               {errors.name && <p className="mt-1 text-[11px] text-rose-600 font-medium">{errors.name}</p>}
             </div>
 
-            {/* Category & Region */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="craft-category" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
@@ -250,7 +297,6 @@ export default function AddProduct() {
               </div>
             </div>
 
-            {/* Price (LKR) & Stock Count */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="craft-price" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
@@ -292,7 +338,6 @@ export default function AddProduct() {
               </div>
             </div>
 
-            {/* Materials & Dimensions */}
             <div>
               <label htmlFor="craft-materials" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
                 Authentic Craft Materials (comma separated) *
@@ -326,7 +371,6 @@ export default function AddProduct() {
               />
             </div>
 
-            {/* Craft Story & Provenance */}
             <div>
               <label htmlFor="craft-description" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
                 Craft Story, Provenance & Techniques *
@@ -346,14 +390,13 @@ export default function AddProduct() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: IMAGE UPLOAD & PREVIEW (5 cols) */}
+          {/* RIGHT COLUMN: IMAGE UPLOAD & PREVIEW */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white p-6 rounded-3xl border border-cream-dark shadow-sm space-y-5">
               <h2 className="text-base font-serif font-bold text-green border-b border-cream pb-3">
                 2. Studio Photography & Live Preview
               </h2>
 
-              {/* Upload Dropzone */}
               <div className="border-2 border-dashed border-cream-dark hover:border-terracotta rounded-2xl p-6 text-center transition bg-cream/40">
                 <input
                   type="file"
@@ -367,13 +410,14 @@ export default function AddProduct() {
                     <Upload className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-brandText">Click to upload photo</span>
+                    <span className="text-xs font-bold text-brandText">
+                      {selectedFile ? selectedFile.name : 'Click to upload photo'}
+                    </span>
                     <p className="text-[10px] text-brandText-muted mt-0.5">PNG, JPG or WebP up to 5MB</p>
                   </div>
                 </label>
               </div>
 
-              {/* Direct Image URL input */}
               <div>
                 <label htmlFor="image-url-input" className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5">
                   Or Paste Photography URL
@@ -389,7 +433,6 @@ export default function AddProduct() {
                 />
               </div>
 
-              {/* Sample Presets for 1-click preview */}
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-brandText-muted mb-2">
                   Heritage Sample Presets:
@@ -400,6 +443,7 @@ export default function AddProduct() {
                       key={preset.label}
                       type="button"
                       onClick={() => {
+                        setSelectedFile(null);
                         setFormData((prev) => ({ ...prev, image: preset.url }));
                         setPreviewImage(preset.url);
                       }}
@@ -411,7 +455,6 @@ export default function AddProduct() {
                 </div>
               </div>
 
-              {/* LIVE STOREFRONT CARD PREVIEW */}
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-brandText-muted mb-2">
                   Storefront Card Preview:
@@ -419,11 +462,7 @@ export default function AddProduct() {
                 <div className="bg-cream/60 rounded-2xl p-3 border border-cream-dark">
                   <div className="relative aspect-square rounded-xl overflow-hidden bg-cream mb-3 border border-cream-dark flex items-center justify-center">
                     {previewImage ? (
-                      <img
-                        src={previewImage}
-                        alt="Preview"
-                        className="w-full h-full object-cover"
-                      />
+                      <img src={previewImage} alt="Preview" className="w-full h-full object-cover" />
                     ) : (
                       <div className="text-center p-4 text-brandText-light space-y-1">
                         <ImageIcon className="w-8 h-8 mx-auto" />
@@ -438,13 +477,12 @@ export default function AddProduct() {
                     {formData.name || 'Your Creation Title'}
                   </p>
                   <p className="font-serif font-black text-sm text-green mt-0.5">
-                    Rs. {formData.price ? parseInt(formData.price).toLocaleString('en-LK') : '0'}
+                    Rs. {formData.price ? parseInt(formData.price, 10).toLocaleString('en-LK') : '0'}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* ACTION BUTTONS */}
             <div className="flex items-center gap-3">
               <button
                 type="button"

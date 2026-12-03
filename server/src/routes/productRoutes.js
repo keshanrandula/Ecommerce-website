@@ -2,6 +2,7 @@ import express from 'express';
 import {
   getProducts,
   getProductById,
+  getMyProducts,
   getProductsByArtisan,
   createProduct,
   updateProduct,
@@ -19,6 +20,7 @@ import {
 const router = express.Router();
 
 router.get('/categories', getCategories);
+router.get('/mine', protect, authorize('artisan', 'admin'), getMyProducts);
 router.get('/artisan/:artisanId', validateObjectId('artisanId'), getProductsByArtisan);
 
 router

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import authService from '../services/authService';
 import {
   validateEmail,
   validatePassword,
@@ -50,6 +51,7 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { register } = useAuth();
@@ -120,38 +122,40 @@ export default function Register() {
     return Object.keys(errs).length === 0;
   };
 
-  // Submit Handler
-  const handleSubmit = (e) => {
+  // Submit Handler -> calls backend POST /api/auth/register
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setServerError('');
 
     if (!validate()) return;
 
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const newUserData = {
-        _id: `user-${Date.now()}`,
+    try {
+      const payload = {
         name: formData.name.trim(),
         email: formData.email.trim().toLowerCase(),
         phone: formData.phone.trim(),
+        password: formData.password,
         role,
         studioName: role === 'artisan' ? formData.studioName.trim() : undefined,
         craftDiscipline: role === 'artisan' ? formData.craftDiscipline : undefined,
         region: role === 'artisan' ? formData.region : undefined,
-        token: `mock-jwt-register-${Date.now()}`,
-        createdAt: new Date().toISOString(),
       };
 
-      register(newUserData);
-      setIsSubmitting(false);
+      const registeredUser = await authService.register(payload);
+      register(registeredUser);
 
-      // Redirect based on role
-      if (role === 'artisan') {
+      if (registeredUser.role === 'artisan') {
         navigate('/artisan/dashboard', { replace: true });
       } else {
         navigate('/', { replace: true });
       }
-    }, 800);
+    } catch (err) {
+      setServerError(err.message || 'Could not complete registration. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -237,6 +241,14 @@ export default function Register() {
         </div>
 
         {/* REGISTRATION FORM */}
+        {serverError && (
+          <div
+            className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 text-center font-medium"
+            role="alert"
+          >
+            {serverError}
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {/* Full Name */}
           <div>

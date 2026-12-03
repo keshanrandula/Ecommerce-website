@@ -11,13 +11,16 @@ export const authService = {
    */
   login: async (email, password) => {
     try {
-      const response = await api.post('/users/login', { email, password });
+      const response = await api.post('/auth/login', { email, password });
       if (response.data.token) {
         localStorage.setItem('lankacraft_token', response.data.token);
       }
       return response.data;
     } catch (err) {
-      // Mock fallback for rapid local testing prior to backend boot
+      if (err.response) {
+        throw new Error(err.response.data?.message || 'Invalid email or password');
+      }
+      // Fallback only when backend is unreachable
       const lower = email.toLowerCase();
       const role = lower.includes('admin')
         ? 'admin'
@@ -40,16 +43,19 @@ export const authService = {
 
   /**
    * Register new user profile (Customer or Artisan)
-   * POST /api/auth/register or /api/users/register
+   * POST /api/auth/register
    */
   register: async (userData) => {
     try {
-      const response = await api.post('/users/register', userData);
+      const response = await api.post('/auth/register', userData);
       if (response.data.token) {
         localStorage.setItem('lankacraft_token', response.data.token);
       }
       return response.data;
     } catch (err) {
+      if (err.response) {
+        throw new Error(err.response.data?.message || 'Registration failed');
+      }
       const mockData = {
         ...userData,
         _id: `user-${Date.now()}`,

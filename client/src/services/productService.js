@@ -51,6 +51,22 @@ export const productService = {
   },
 
   /**
+   * Fetch products belonging to the logged-in artisan
+   * GET /api/products/mine
+   */
+  getMyProducts: async () => {
+    try {
+      const response = await api.get('/products/mine');
+      return response.data;
+    } catch (err) {
+      if (err.response) {
+        throw new Error(err.response.data?.message || 'Failed to load studio products');
+      }
+      return mockProducts;
+    }
+  },
+
+  /**
    * Fetch crafts listed by a specific artisan
    * GET /api/products/artisan/:artisanId
    */
@@ -69,9 +85,15 @@ export const productService = {
    */
   create: async (productData) => {
     try {
-      const response = await api.post('/products', productData);
+      const isFormData = productData instanceof FormData;
+      const response = await api.post('/products', productData, {
+        headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
+      });
       return response.data;
     } catch (err) {
+      if (err.response) {
+        throw new Error(err.response.data?.message || 'Failed to create product');
+      }
       return {
         ...productData,
         id: `prod-${Date.now()}`,
@@ -88,9 +110,15 @@ export const productService = {
    */
   update: async (id, productData) => {
     try {
-      const response = await api.put(`/products/${id}`, productData);
+      const isFormData = productData instanceof FormData;
+      const response = await api.put(`/products/${id}`, productData, {
+        headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
+      });
       return response.data;
     } catch (err) {
+      if (err.response) {
+        throw new Error(err.response.data?.message || 'Failed to update product');
+      }
       return { ...productData, id };
     }
   },
@@ -104,6 +132,9 @@ export const productService = {
       const response = await api.delete(`/products/${id}`);
       return response.data;
     } catch (err) {
+      if (err.response) {
+        throw new Error(err.response.data?.message || 'Failed to delete product');
+      }
       return { success: true, id };
     }
   },

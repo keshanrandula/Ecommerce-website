@@ -2,6 +2,7 @@ import express from 'express';
 import {
   getArtisans,
   getArtisanById,
+  getArtisanDashboardStats,
   getMyArtisanProfile,
   updateMyArtisanProfile,
   getPendingArtisans,
@@ -16,6 +17,7 @@ import { validateObjectId } from '../middleware/validateMiddleware.js';
 const router = express.Router();
 
 router.get('/', getArtisans);
+router.get('/dashboard', protect, authorize('artisan', 'admin'), getArtisanDashboardStats);
 router.get('/pending', protect, authorize('admin'), getPendingArtisans);
 
 router

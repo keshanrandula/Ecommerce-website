@@ -43,6 +43,16 @@ export const getProductById = asyncHandler(async (req, res) => {
 });
 
 /**
+ * @desc    Fetch products belonging to the authenticated artisan
+ * @route   GET /api/products/mine
+ * @access  Private (artisan, admin)
+ */
+export const getMyProducts = asyncHandler(async (req, res) => {
+  const products = await Product.find({ user: req.user._id }).sort('-createdAt');
+  res.json(products);
+});
+
+/**
  * @desc    Fetch products created by a specific artisan profile or user
  * @route   GET /api/products/artisan/:artisanId
  * @access  Public

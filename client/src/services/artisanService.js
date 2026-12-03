@@ -7,6 +7,22 @@ import { artisans as mockArtisans } from '../data/artisans';
  */
 export const artisanService = {
   /**
+   * Fetch aggregated studio dashboard stats for the logged-in artisan
+   * GET /api/artisans/dashboard
+   */
+  getDashboardStats: async () => {
+    try {
+      const response = await api.get('/artisans/dashboard');
+      return response.data;
+    } catch (err) {
+      if (err.response) {
+        throw new Error(err.response.data?.message || 'Failed to load dashboard stats');
+      }
+      return null;
+    }
+  },
+
+  /**
    * Fetch all registered artisans
    * GET /api/artisans
    */
