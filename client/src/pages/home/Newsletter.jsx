@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 
 /**
  * Newsletter Component (Join the LankaCraft Gazette)
@@ -13,6 +14,9 @@ export default function Newsletter() {
     if (email.trim()) {
       setSubscribed(true);
       setEmail('');
+      toast.success('Ayubowan! Subscribed to the LankaCraft Gazette.');
+    } else {
+      toast.error('Please enter a valid email address.');
     }
   };
 

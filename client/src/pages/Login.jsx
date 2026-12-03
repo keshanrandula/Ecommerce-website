@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
 import authService from '../services/authService';
 import { validateEmail, validatePassword } from '../utils/validators';
@@ -73,9 +74,12 @@ export default function Login() {
     try {
       const userData = await authService.login(email.trim().toLowerCase(), password);
       login({ ...userData, rememberMe });
+      toast.success(`Ayubowan, ${userData.name}! Signed in successfully.`);
       redirectByRole(userData.role);
     } catch (err) {
-      setServerError(err.message || 'Invalid email or password.');
+      const msg = err.message || 'Invalid email or password.';
+      setServerError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -98,6 +102,7 @@ export default function Login() {
         'password123'
       );
       login(userData);
+      toast.success(`Signed in as Demo ${userData.role.toUpperCase()} (${userData.name})`);
       redirectByRole(userData.role);
     } catch {
       const fallbackProfiles = {
@@ -128,6 +133,7 @@ export default function Login() {
       };
       const selectedProfile = fallbackProfiles[role] || fallbackProfiles.customer;
       login(selectedProfile);
+      toast.info(`Signed in with offline demo ${selectedProfile.role} profile.`);
       redirectByRole(selectedProfile.role);
     } finally {
       setIsSubmitting(false);
@@ -215,7 +221,7 @@ export default function Login() {
               </label>
               <button
                 type="button"
-                onClick={() => alert('Password reset link will be sent to your registered email.')}
+                onClick={() => toast.info('Password reset instructions will be sent to your registered email.')}
                 className="text-[11px] font-semibold text-terracotta hover:underline"
               >
                 Forgot Password?

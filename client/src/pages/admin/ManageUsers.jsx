@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 import {
   Users,
   Search,
@@ -94,8 +95,11 @@ export default function ManageUsers() {
     setUsers((prev) =>
       prev.map((u) => (u.id === userId ? { ...u, status: newStatus } : u))
     );
-    setToastMessage(`Account for "${name}" is now ${newStatus}.`);
-    setTimeout(() => setToastMessage(null), 3000);
+    if (newStatus === 'Active') {
+      toast.success(`Account for "${name}" reactivated.`);
+    } else {
+      toast.warn(`Account for "${name}" suspended.`);
+    }
   };
 
   // Action: Switch User Role
@@ -103,8 +107,7 @@ export default function ManageUsers() {
     setUsers((prev) =>
       prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
     );
-    setToastMessage(`Updated role for "${name}" to ${newRole.toUpperCase()}.`);
-    setTimeout(() => setToastMessage(null), 3000);
+    toast.success(`Updated role for "${name}" to ${newRole.toUpperCase()}.`);
   };
 
   return (

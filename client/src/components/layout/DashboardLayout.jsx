@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import {
   LayoutDashboard,
   PlusCircle,
@@ -56,6 +57,7 @@ export default function DashboardLayout({ role = 'artisan' }) {
 
   const handleSignOut = () => {
     logout();
+    toast.info('Signed out from studio.');
     navigate('/login');
   };
 

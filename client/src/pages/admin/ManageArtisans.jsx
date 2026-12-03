@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 import { artisans as initialArtisans } from '../../data/artisans';
 import {
   Check,
@@ -76,8 +77,7 @@ export default function ManageArtisans() {
     setArtisanList((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status: 'Approved', isVerified: true } : a))
     );
-    setToastMessage(`"${name}" has been approved as an authorized master maker.`);
-    setTimeout(() => setToastMessage(null), 3000);
+    toast.success(`"${name}" approved as an authorized master maker.`);
   };
 
   // Action: Reject Application
@@ -85,8 +85,7 @@ export default function ManageArtisans() {
     setArtisanList((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status: 'Rejected', isVerified: false } : a))
     );
-    setToastMessage(`Application for "${name}" has been rejected.`);
-    setTimeout(() => setToastMessage(null), 3000);
+    toast.error(`Application for "${name}" rejected.`);
   };
 
   // Action: Toggle Verified Badge
@@ -94,12 +93,11 @@ export default function ManageArtisans() {
     setArtisanList((prev) =>
       prev.map((a) => (a.id === id ? { ...a, isVerified: !currentVal } : a))
     );
-    setToastMessage(
-      !currentVal
-        ? `Granted "Verified Master Badge" to ${name}.`
-        : `Revoked badge for ${name}.`
-    );
-    setTimeout(() => setToastMessage(null), 3000);
+    if (!currentVal) {
+      toast.success(`Granted "Verified Master Badge" to ${name}.`);
+    } else {
+      toast.info(`Revoked badge for ${name}.`);
+    }
   };
 
   return (

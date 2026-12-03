@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import {
@@ -105,8 +106,10 @@ export default function Checkout() {
   const handleNextStep = () => {
     if (currentStep === 1) {
       if (validateStep1()) setCurrentStep(2);
+      else toast.error('Please complete all required shipping fields.');
     } else if (currentStep === 2) {
       if (validateStep2()) setCurrentStep(3);
+      else toast.error('Please enter valid payment details.');
     }
   };
 
@@ -133,6 +136,7 @@ export default function Checkout() {
       clearCart();
       setIsSubmitting(false);
       setOrderConfirmed(true);
+      toast.success(`Ayubowan! Order ${generatedOrderNo} confirmed.`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 1200);
   };

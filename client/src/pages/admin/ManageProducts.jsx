@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 import { products as initialProducts } from '../../data/products';
 import { useCurrency } from '../../context/CurrencyContext';
 import {
@@ -52,12 +53,11 @@ export default function ManageProducts() {
     setProductList((prev) =>
       prev.map((p) => (p.id === id ? { ...p, isFeatured: !currentVal } : p))
     );
-    setToastMessage(
-      !currentVal
-        ? `"${name}" is now featured on the homepage!`
-        : `"${name}" removed from featured showcase.`
-    );
-    setTimeout(() => setToastMessage(null), 3000);
+    if (!currentVal) {
+      toast.success(`"${name}" is now featured on the homepage!`);
+    } else {
+      toast.info(`"${name}" removed from featured showcase.`);
+    }
   };
 
   // Action: Toggle Flag Listing
@@ -66,19 +66,17 @@ export default function ManageProducts() {
     setProductList((prev) =>
       prev.map((p) => (p.id === id ? { ...p, moderationStatus: newStatus } : p))
     );
-    setToastMessage(
-      newStatus === 'Flagged'
-        ? `"${name}" has been flagged for non-compliance audit.`
-        : `Flag cleared for "${name}".`
-    );
-    setTimeout(() => setToastMessage(null), 3000);
+    if (newStatus === 'Flagged') {
+      toast.warn(`"${name}" flagged for non-compliance audit.`);
+    } else {
+      toast.success(`Flag cleared for "${name}".`);
+    }
   };
 
   // Action: Delete Non-compliant Product
   const handleDelete = (id, name) => {
     setProductList((prev) => prev.filter((p) => p.id !== id));
-    setToastMessage(`"${name}" permanently removed from catalogue.`);
-    setTimeout(() => setToastMessage(null), 3000);
+    toast.success(`"${name}" permanently removed from catalogue.`);
   };
 
   return (

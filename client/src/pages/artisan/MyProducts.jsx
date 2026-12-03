@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useCurrency } from '../../context/CurrencyContext';
 import productService from '../../services/productService';
 import {
@@ -72,10 +73,9 @@ export default function MyProducts() {
       await productService.delete(id);
       setProductList((prev) => prev.filter((p) => getProductId(p) !== id));
       setDeleteConfirmationId(null);
-      setToastMessage(`"${name}" has been removed from your active catalogue.`);
-      setTimeout(() => setToastMessage(null), 3000);
+      toast.success(`"${name}" removed from your active catalogue.`);
     } catch (err) {
-      setToastMessage(err.message || 'Failed to delete product.');
+      toast.error(err.message || 'Failed to delete product.');
     }
   };
 
@@ -88,8 +88,9 @@ export default function MyProducts() {
       setProductList((prev) =>
         prev.map((p) => (getProductId(p) === pid ? { ...p, countInStock: newCount } : p))
       );
+      toast.info(`Updated stock for "${product.name}" to ${newCount}.`);
     } catch (err) {
-      setToastMessage(err.message || 'Failed to update stock.');
+      toast.error(err.message || 'Failed to update stock.');
     }
   };
 

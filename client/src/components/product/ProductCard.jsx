@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { ShoppingBag, Heart, Star } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useCurrency } from '../../context/CurrencyContext';
@@ -27,6 +28,7 @@ export default function ProductCard({ product }) {
   const handleAddToCart = () => {
     addToCart(product, 1);
     setIsAddedToast(true);
+    toast.success(`Added "${product.name}" to your basket!`);
     setTimeout(() => setIsAddedToast(false), 1800);
   };
 
@@ -49,7 +51,11 @@ export default function ProductCard({ product }) {
 
           {/* Wishlist Button */}
           <button
-            onClick={() => setIsWishlisted(!isWishlisted)}
+            onClick={() => {
+              const next = !isWishlisted;
+              setIsWishlisted(next);
+              toast.info(next ? `Saved "${product.name}" to wishlist` : 'Removed from wishlist');
+            }}
             className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-cream/90 backdrop-blur-sm flex items-center justify-center text-brandText hover:text-terracotta transition shadow-sm focus-visible:ring-2 focus-visible:ring-terracotta"
             aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
           >

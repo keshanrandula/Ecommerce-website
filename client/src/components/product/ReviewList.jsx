@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 import { Star, CheckCircle2 } from 'lucide-react';
 import Button from '../common/Button';
 
@@ -40,7 +41,10 @@ export default function ReviewList({ productId }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.author.trim() || !form.comment.trim()) return;
+    if (!form.author.trim() || !form.comment.trim()) {
+      toast.error('Please enter your name and review comment.');
+      return;
+    }
 
     const newRev = {
       id: Date.now(),
@@ -55,6 +59,7 @@ export default function ReviewList({ productId }) {
     setReviews([newRev, ...reviews]);
     setForm({ author: '', location: '', rating: 5, comment: '' });
     setSubmittedMessage(true);
+    toast.success('Stuti! Thank you for sharing your review.');
     setTimeout(() => setSubmittedMessage(false), 3000);
   };
 

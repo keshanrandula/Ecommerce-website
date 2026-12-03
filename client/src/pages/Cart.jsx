@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { Trash2, ArrowLeft, ShoppingBag, ShieldCheck, Tag, ArrowRight } from 'lucide-react';
@@ -59,12 +60,15 @@ export default function Cart() {
     if (cleanCode === 'LANKA10') {
       setDiscountPercent(10);
       setPromoMessage({ type: 'success', text: '10% Heritage Guild discount applied!' });
+      toast.success('10% Heritage Guild discount applied!');
     } else if (cleanCode === 'AYUBOWAN') {
       setDiscountPercent(15);
       setPromoMessage({ type: 'success', text: '15% Welcome discount applied!' });
+      toast.success('15% Welcome discount applied!');
     } else {
       setDiscountPercent(0);
       setPromoMessage({ type: 'error', text: 'Invalid promo code. Try LANKA10 or AYUBOWAN.' });
+      toast.error('Invalid promo code. Try LANKA10 or AYUBOWAN.');
     }
   };
 
@@ -146,7 +150,10 @@ export default function Cart() {
 
                   {/* Delete Item Button */}
                   <button
-                    onClick={() => removeFromCart(item.id)}
+                    onClick={() => {
+                      removeFromCart(item.id);
+                      toast.info(`Removed "${item.name}" from basket`);
+                    }}
                     className="p-2 text-brandText-muted hover:text-rose-600 rounded-lg hover:bg-rose-50 transition focus-visible:ring-2 focus-visible:ring-rose-500"
                     aria-label={`Remove ${item.name} from basket`}
                     title="Remove item"
@@ -169,7 +176,10 @@ export default function Cart() {
             </Link>
 
             <button
-              onClick={clearCart}
+              onClick={() => {
+                clearCart();
+                toast.info('Your basket has been cleared.');
+              }}
               className="text-xs font-semibold text-brandText-light hover:text-rose-600 transition"
             >
               Clear Entire Basket

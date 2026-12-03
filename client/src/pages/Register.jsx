@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
 import authService from '../services/authService';
 import {
@@ -147,12 +148,16 @@ export default function Register() {
       register(registeredUser);
 
       if (registeredUser.role === 'artisan') {
+        toast.success(`Ayubowan ${registeredUser.name}! Your Artisan Studio is ready.`);
         navigate('/artisan/dashboard', { replace: true });
       } else {
+        toast.success(`Welcome to LankaCraft, ${registeredUser.name}!`);
         navigate('/', { replace: true });
       }
     } catch (err) {
-      setServerError(err.message || 'Could not complete registration. Please try again.');
+      const msg = err.message || 'Could not complete registration. Please try again.';
+      setServerError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }

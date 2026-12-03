@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import products from '../data/products';
 import artisans from '../data/artisans';
 import { useCart } from '../context/CartContext';
@@ -51,6 +52,7 @@ export default function ProductDetails() {
   const handleAddToCart = () => {
     addToCart(product, selectedQty);
     setAddedToast(true);
+    toast.success(`Added ${selectedQty} × "${product.name}" to basket!`);
     setTimeout(() => setAddedToast(false), 2000);
   };
 

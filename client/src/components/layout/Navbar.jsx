@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { ShoppingBag, Search, User, Menu, X, Globe, Sparkles, Heart, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -223,6 +224,7 @@ export default function Navbar() {
                           onClick={() => {
                             switchRole(role);
                             setUserDropdownOpen(false);
+                            toast.info(`Switched to ${role} view`);
                           }}
                           className={`text-[10px] font-bold py-1 px-1 rounded capitalize transition ${
                             user.role === role
@@ -240,6 +242,7 @@ export default function Navbar() {
                     onClick={() => {
                       logout();
                       setUserDropdownOpen(false);
+                      toast.info('Signed out successfully.');
                     }}
                     className="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 border-t border-cream"
                     role="menuitem"

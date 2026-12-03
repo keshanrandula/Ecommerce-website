@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 import { useCurrency } from '../../context/CurrencyContext';
 import {
   ShoppingCart,
@@ -112,8 +113,7 @@ export default function ManageOrders() {
     setOrders((prev) =>
       prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
     );
-    setToastMessage(`Order ${orderId} status changed to "${newStatus}".`);
-    setTimeout(() => setToastMessage(null), 3000);
+    toast.success(`Order ${orderId} status changed to "${newStatus}".`);
   };
 
   // Action: Escrow Release
@@ -121,8 +121,7 @@ export default function ManageOrders() {
     setOrders((prev) =>
       prev.map((o) => (o.id === orderId ? { ...o, escrowStatus: 'Released to Artisan' } : o))
     );
-    setToastMessage(`Escrow funds released to artisan bank account for Order ${orderId}.`);
-    setTimeout(() => setToastMessage(null), 3000);
+    toast.success(`Escrow funds released for Order ${orderId}.`);
   };
 
   return (

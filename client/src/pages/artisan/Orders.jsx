@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-toastify';
 import { useCurrency } from '../../context/CurrencyContext';
 import orderService from '../../services/orderService';
 import {
@@ -83,10 +84,9 @@ export default function Orders() {
       setOrders((prev) =>
         prev.map((ord) => ((ord._id || ord.id) === orderId ? { ...ord, status: newStatus } : ord))
       );
-      setToastMessage(`Order status updated to "${newStatus}".`);
-      setTimeout(() => setToastMessage(null), 3000);
+      toast.success(`Order status updated to "${newStatus}".`);
     } catch (err) {
-      setToastMessage(err.message || 'Failed to update order status.');
+      toast.error(err.message || 'Failed to update order status.');
     }
   };
 

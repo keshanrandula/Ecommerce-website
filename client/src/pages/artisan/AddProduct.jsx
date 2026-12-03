@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { categories } from '../../data/categories';
 import productService from '../../services/productService';
 import {
@@ -178,17 +179,19 @@ export default function AddProduct() {
 
       if (isEditMode) {
         await productService.update(id, payload);
-        setToastMessage(`"${formData.name}" updated successfully!`);
+        toast.success(`"${formData.name}" updated successfully!`);
       } else {
         await productService.create(payload);
-        setToastMessage(`"${formData.name}" published to the marketplace!`);
+        toast.success(`"${formData.name}" published to the marketplace!`);
       }
 
       setTimeout(() => {
         navigate('/artisan/my-products');
-      }, 700);
+      }, 600);
     } catch (err) {
-      setServerError(err.message || 'Failed to save creation. Please check your inputs.');
+      const msg = err.message || 'Failed to save creation. Please check your inputs.';
+      setServerError(msg);
+      toast.error(msg);
       setIsSubmitting(false);
     }
   };
