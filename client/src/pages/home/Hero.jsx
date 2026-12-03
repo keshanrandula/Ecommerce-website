@@ -23,6 +23,18 @@ export default function Hero() {
           <div className="absolute inset-0 bg-gradient-to-r from-green-dark via-green/95 to-green/80" />
         </div>
 
+        {/* Subtle Watermark Lotus Motif with Soft Shadow */}
+        <div
+          className="absolute -right-8 -bottom-12 w-80 h-80 sm:w-[28rem] sm:h-[28rem] text-white/10 pointer-events-none z-0 drop-shadow-[0_18px_35px_rgba(0,0,0,0.45)]"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
+            <path d="M12 2C12 2 8 6 8 11C8 14.5 10 17 12 19C14 17 16 14.5 16 11C16 6 12 2 12 2Z" />
+            <path d="M6 12C6 12 3 15 5 18C7 20 10 19 12 19C10 17 8 14.5 6 12Z" />
+            <path d="M18 12C18 12 21 15 19 18C17 20 14 19 12 19C14 17 16 14.5 18 12Z" />
+          </svg>
+        </div>
+
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Column: Copy & CTAs */}
