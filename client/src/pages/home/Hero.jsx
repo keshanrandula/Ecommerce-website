@@ -25,7 +25,7 @@ export default function Hero() {
 
         {/* Subtle Watermark Lotus Motif with Soft Shadow */}
         <div
-          className="absolute -right-8 -bottom-12 w-80 h-80 sm:w-[28rem] sm:h-[28rem] text-white/10 pointer-events-none z-0 drop-shadow-[0_18px_35px_rgba(0,0,0,0.45)]"
+          className="absolute -left-8 -bottom-12 w-80 h-80 sm:w-[28rem] sm:h-[28rem] text-white/10 pointer-events-none z-0 drop-shadow-[0_18px_35px_rgba(0,0,0,0.45)]"
           aria-hidden="true"
         >
           <svg viewBox="0 0 24 24" fill="currentColor" className="w-full h-full">
