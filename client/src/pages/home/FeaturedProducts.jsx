@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import ProductCard from '../product/ProductCard';
+import ProductCard from '../../components/product/ProductCard';
 import products from '../../data/products';
 
 /**

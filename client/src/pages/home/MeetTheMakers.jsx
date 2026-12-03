@@ -1,5 +1,5 @@
 import React from 'react';
-import ArtisanCard from '../common/ArtisanCard';
+import ArtisanCard from '../../components/common/ArtisanCard';
 import artisans from '../../data/artisans';
 
 /**
