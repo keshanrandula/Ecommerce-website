@@ -1,119 +1,100 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { useCurrency } from '../../context/CurrencyContext';
+import { getOrderStatusBadge } from '../../utils/statusStyles';
+import adminService from '../../services/adminService';
+import artisanService from '../../services/artisanService';
 import {
   DollarSign,
   Users,
   PackageCheck,
   ShieldAlert,
   ArrowRight,
-  CheckCircle,
-  Clock,
-  TrendingUp,
   Award,
   Layers,
-  Sparkles,
 } from 'lucide-react';
 
 /**
  * AdminDashboard Component
- * Governance, island sales volume, artisan compliance vetting, and platform operations.
+ * Fetches live platform GMV, registered/pending artisans, products, orders,
+ * and pending artisan applications from the backend.
  */
 export default function AdminDashboard() {
   const { format } = useCurrency();
+  const [stats, setStats] = useState(null);
+  const [pendingArtisans, setPendingArtisans] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Platform Level High-Level Metrics
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadAdminData() {
+      try {
+        setLoading(true);
+        const [statsData, pendingData] = await Promise.all([
+          adminService.getStats(),
+          artisanService.getPending(),
+        ]);
+        if (isMounted) {
+          setStats(statsData);
+          setPendingArtisans(Array.isArray(pendingData) ? pendingData : []);
+        }
+      } catch (err) {
+        if (isMounted) {
+          toast.error(err.message || 'Failed to load admin governance metrics.');
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    }
+
+    loadAdminData();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const totalGMV = stats?.totalGMV ?? 0;
+  const approvedArtisans = stats?.approvedArtisans ?? 0;
+  const pendingCount = stats?.pendingArtisans ?? pendingArtisans.length;
+  const totalProducts = stats?.totalProducts ?? 0;
+  const totalOrders = stats?.totalOrders ?? 0;
+  const totalUsers = stats?.totalUsers ?? 0;
+  const recentOrders = stats?.recentOrders || [];
+
   const metrics = [
     {
       title: 'Gross Platform Volume',
-      valueLKR: 3840000, // LKR 3.84M
+      valueLKR: totalGMV,
       isCurrency: true,
-      change: '+22.4% vs last month',
+      change: `${totalOrders} total order${totalOrders === 1 ? '' : 's'}`,
       icon: DollarSign,
       bg: 'bg-green/10 text-green',
     },
     {
-      title: 'Registered Master Artisans',
-      value: '48 Masters',
+      title: 'Approved Master Artisans',
+      value: `${approvedArtisans} Masters`,
       isCurrency: false,
-      change: '3 applications pending',
+      change: `${pendingCount} pending vetting`,
       icon: Users,
       bg: 'bg-terracotta/10 text-terracotta',
     },
     {
       title: 'Catalogue Works Listed',
-      value: '286 Pieces',
+      value: `${totalProducts} Pieces`,
       isCurrency: false,
-      change: '100% authenticity verified',
+      change: '100% heritage verified',
       icon: PackageCheck,
       bg: 'bg-gold/10 text-brandText',
     },
     {
-      title: 'Escrow Dispute Rate',
-      value: '0.12%',
+      title: 'Registered Accounts',
+      value: `${totalUsers} Users`,
       isCurrency: false,
-      change: 'Zero fraudulent claims',
+      change: 'Collectors, Artisans & Admins',
       icon: ShieldAlert,
       bg: 'bg-cream-dark text-green',
-    },
-  ];
-
-  // Pending Artisan Applications requiring admin vetting
-  const pendingArtisans = [
-    {
-      id: 'app-101',
-      name: 'Chandana Wickramasinghe',
-      studio: 'Moratuwa Teak & Kolam Masks',
-      district: 'Western Province (Moratuwa)',
-      craft: 'Traditional Wood Carving & Kolam Masks',
-      submittedDate: '2 hours ago',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-    },
-    {
-      id: 'app-102',
-      name: 'Menaka Alahakoon',
-      studio: 'Galle Heritage Beeralu Lace',
-      district: 'Southern Province (Galle Fort)',
-      craft: 'Handwoven Bobbin Lace (Beeralu)',
-      submittedDate: 'Yesterday',
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80',
-    },
-    {
-      id: 'app-103',
-      name: 'Sithara Dissanayake',
-      studio: 'Uva High Mountain Spice Garden',
-      district: 'Uva Province (Bandarawela)',
-      craft: 'Organic Ceylon Cardamom & Cloves',
-      submittedDate: 'Nov 27, 2026',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-    },
-  ];
-
-  // Recent Platform-wide Orders
-  const recentPlatformOrders = [
-    {
-      id: 'LK-849204',
-      buyer: 'Dilshan Fernando (Colombo)',
-      artisan: 'Rohini Jayawardena (Dumbara)',
-      amountLKR: 37000,
-      status: 'In Production',
-      statusClass: 'bg-blue-100 text-blue-800',
-    },
-    {
-      id: 'LK-781920',
-      buyer: 'Amelia Vance (London, UK)',
-      artisan: 'Somapala Gunasekara (Ambalangoda)',
-      amountLKR: 24500,
-      status: 'Dispatched',
-      statusClass: 'bg-purple-100 text-purple-800',
-    },
-    {
-      id: 'LK-672911',
-      buyer: 'Tariq Al-Mansoor (Dubai, UAE)',
-      artisan: 'Sunil Fernando (Kalutara)',
-      amountLKR: 14200,
-      status: 'Delivered',
-      statusClass: 'bg-green/10 text-green',
     },
   ];
 
@@ -156,143 +137,176 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* METRICS GRID */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {metrics.map((m, idx) => {
-          const Icon = m.icon;
-          return (
-            <div
-              key={idx}
-              className="bg-white p-6 rounded-3xl border border-cream-dark shadow-sm hover:border-gold/40 transition group"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-brandText-muted">
-                  {m.title}
-                </span>
-                <div className={`w-9 h-9 rounded-2xl flex items-center justify-center font-bold ${m.bg}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-              </div>
-              <p className="text-2xl font-serif font-black text-brandText">
-                {m.isCurrency ? format(m.valueLKR) : m.value}
-              </p>
-              <p className="text-[11px] text-green font-semibold mt-1 flex items-center gap-1">
-                <span>{m.change}</span>
-              </p>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* 2-COLUMN SECTION: PENDING ARTISAN APPLICATIONS & RECENT PLATFORM ORDERS */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Pending Artisan Applications (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-cream-dark shadow-sm space-y-5">
-          <div className="flex items-center justify-between pb-3 border-b border-cream">
-            <div>
-              <h2 className="text-lg font-serif font-bold text-green flex items-center gap-2">
-                <span>Pending Artisan Applications</span>
-                <span className="text-[11px] font-sans font-bold bg-terracotta text-white px-2 py-0.5 rounded-full">
-                  {pendingArtisans.length}
-                </span>
-              </h2>
-              <p className="text-xs text-brandText-muted">
-                Review workshop credentials and heritage lineage documents
-              </p>
-            </div>
-            <Link
-              to="/admin/manage-artisans"
-              className="text-xs font-bold text-terracotta hover:underline inline-flex items-center gap-1"
-            >
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="divide-y divide-cream">
-            {pendingArtisans.map((artisan) => (
-              <div key={artisan.id} className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <img
-                    src={artisan.avatar}
-                    alt={artisan.name}
-                    className="w-12 h-12 rounded-2xl object-cover border border-cream-dark bg-cream shrink-0"
-                  />
-                  <div>
-                    <h3 className="font-bold text-brandText text-sm">
-                      {artisan.name}
-                    </h3>
-                    <p className="text-xs text-brandText-muted font-medium">
-                      {artisan.studio}
-                    </p>
-                    <span className="text-[10px] text-terracotta font-semibold">
-                      {artisan.craft} • {artisan.district}
+      {loading ? (
+        <div className="py-16 text-center">
+          <div className="w-8 h-8 border-4 border-green/20 border-t-green rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-xs text-brandText-muted">Loading platform governance metrics...</p>
+        </div>
+      ) : (
+        <>
+          {/* METRICS GRID */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {metrics.map((m, idx) => {
+              const Icon = m.icon;
+              return (
+                <div
+                  key={idx}
+                  className="bg-white p-6 rounded-3xl border border-cream-dark shadow-sm hover:border-gold/40 transition group"
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-brandText-muted">
+                      {m.title}
                     </span>
+                    <div className={`w-9 h-9 rounded-2xl flex items-center justify-center font-bold ${m.bg}`}>
+                      <Icon className="w-4 h-4" />
+                    </div>
                   </div>
+                  <p className="text-2xl font-serif font-black text-brandText">
+                    {m.isCurrency ? format(m.valueLKR) : m.value}
+                  </p>
+                  <p className="text-[11px] text-green font-semibold mt-1">{m.change}</p>
                 </div>
+              );
+            })}
+          </div>
 
-                <div className="flex items-center gap-2 sm:shrink-0">
-                  <Link
-                    to="/admin/manage-artisans"
-                    className="px-3 py-1.5 bg-green hover:bg-green-dark text-white text-[11px] font-bold rounded-xl transition"
-                  >
-                    Review & Approve
-                  </Link>
+          {/* 2-COLUMN SECTION */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Pending Artisan Applications */}
+            <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-cream-dark shadow-sm space-y-5">
+              <div className="flex items-center justify-between pb-3 border-b border-cream">
+                <div>
+                  <h2 className="text-lg font-serif font-bold text-green flex items-center gap-2">
+                    <span>Pending Artisan Applications</span>
+                    <span className="text-[11px] font-sans font-bold bg-terracotta text-white px-2 py-0.5 rounded-full">
+                      {pendingArtisans.length}
+                    </span>
+                  </h2>
+                  <p className="text-xs text-brandText-muted">
+                    Review workshop credentials and heritage lineage documents
+                  </p>
                 </div>
+                <Link
+                  to="/admin/manage-artisans"
+                  className="text-xs font-bold text-terracotta hover:underline inline-flex items-center gap-1"
+                >
+                  <span>View All</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
-            ))}
-          </div>
-        </div>
 
-        {/* Right: Recent Orders & Escrow Watch (5 cols) */}
-        <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-cream-dark shadow-sm space-y-5">
-          <div className="flex items-center justify-between pb-3 border-b border-cream">
-            <div>
-              <h2 className="text-lg font-serif font-bold text-green">
-                Platform Escrow Live Stream
-              </h2>
-              <p className="text-xs text-brandText-muted">Direct remittances across cooperatives</p>
-            </div>
-            <Link
-              to="/admin/manage-orders"
-              className="text-xs font-bold text-terracotta hover:underline"
-            >
-              All Orders
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {recentPlatformOrders.map((ord) => (
-              <div key={ord.id} className="p-3.5 bg-cream/60 rounded-2xl border border-cream-dark space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-xs text-brandText">{ord.id}</span>
-                  <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${ord.statusClass}`}>
-                    {ord.status}
-                  </span>
+              {pendingArtisans.length === 0 ? (
+                <div className="py-10 text-center text-xs text-brandText-muted">
+                  All submitted artisan studio applications have been reviewed.
                 </div>
-                <p className="text-xs text-brandText-muted line-clamp-1">
-                  <strong className="text-brandText">Buyer:</strong> {ord.buyer}
+              ) : (
+                <div className="divide-y divide-cream">
+                  {pendingArtisans.map((artisan) => (
+                    <div
+                      key={artisan._id || artisan.id}
+                      className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-2xl bg-cream border border-cream-dark text-green font-bold flex items-center justify-center shrink-0 uppercase">
+                          {artisan.avatar ? (
+                            <img
+                              src={artisan.avatar}
+                              alt={artisan.name}
+                              className="w-full h-full rounded-2xl object-cover"
+                            />
+                          ) : (
+                            artisan.name?.charAt(0) || 'A'
+                          )}
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-brandText text-sm">{artisan.name}</h3>
+                          <p className="text-xs text-brandText-muted font-medium">
+                            {artisan.brandName}
+                          </p>
+                          <span className="text-[10px] text-terracotta font-semibold">
+                            {artisan.craft} • {artisan.location}
+                          </span>
+                        </div>
+                      </div>
+
+                      <Link
+                        to="/admin/manage-artisans"
+                        className="px-3 py-1.5 bg-green hover:bg-green-dark text-white text-[11px] font-bold rounded-xl transition self-start sm:self-auto"
+                      >
+                        Review & Approve
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Platform Escrow Live Stream */}
+            <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-cream-dark shadow-sm space-y-5">
+              <div className="flex items-center justify-between pb-3 border-b border-cream">
+                <div>
+                  <h2 className="text-lg font-serif font-bold text-green">
+                    Platform Escrow Live Stream
+                  </h2>
+                  <p className="text-xs text-brandText-muted">Latest orders across cooperatives</p>
+                </div>
+                <Link
+                  to="/admin/manage-orders"
+                  className="text-xs font-bold text-terracotta hover:underline"
+                >
+                  All Orders
+                </Link>
+              </div>
+
+              {recentOrders.length === 0 ? (
+                <p className="text-xs text-brandText-muted py-6 text-center">No recent orders recorded.</p>
+              ) : (
+                <div className="space-y-3">
+                  {recentOrders.map((ord) => (
+                    <div
+                      key={ord._id || ord.id}
+                      className="p-3.5 bg-cream/60 rounded-2xl border border-cream-dark space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono font-bold text-xs text-brandText">
+                          {ord.orderNumber || ord._id}
+                        </span>
+                        <span
+                          className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${getOrderStatusBadge(
+                            ord.status
+                          )}`}
+                        >
+                          {ord.status}
+                        </span>
+                      </div>
+                      <p className="text-xs text-brandText-muted line-clamp-1">
+                        <strong className="text-brandText">Buyer:</strong>{' '}
+                        {ord.shippingAddress?.fullName || ord.user?.name || 'Collector'}
+                      </p>
+                      <div className="flex items-center justify-between pt-1 border-t border-cream">
+                        <span className="text-[11px] text-brandText-muted">{ord.escrowStatus}</span>
+                        <span className="font-serif font-black text-xs text-green">
+                          {format(ord.totalPrice || 0)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="p-4 rounded-2xl bg-cream border border-cream-dark text-xs text-brandText-muted space-y-1">
+                <div className="flex items-center gap-1.5 font-bold text-green">
+                  <Award className="w-4 h-4 text-gold" />
+                  <span>UNESCO Intangible Cultural Heritage Compliance</span>
+                </div>
+                <p className="text-[11px] leading-relaxed">
+                  All active craft listings undergo Sri Lankan Traditional Knowledge & Fair Trade Guild charter verification.
                 </p>
-                <div className="flex items-center justify-between pt-1 border-t border-cream">
-                  <span className="text-[11px] text-brandText-muted">To: {ord.artisan}</span>
-                  <span className="font-serif font-black text-xs text-green">{format(ord.amountLKR)}</span>
-                </div>
               </div>
-            ))}
-          </div>
-
-          {/* UNESCO Compliance Card */}
-          <div className="p-4 rounded-2xl bg-cream border border-cream-dark text-xs text-brandText-muted space-y-1">
-            <div className="flex items-center gap-1.5 font-bold text-green">
-              <Award className="w-4 h-4 text-gold" />
-              <span>UNESCO Intangible Cultural Heritage Compliance</span>
             </div>
-            <p className="text-[11px] leading-relaxed">
-              All 286 active craft listings have passed the Sri Lankan Traditional Knowledge & Fair Trade Guild charter inspection.
-            </p>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }

@@ -36,13 +36,14 @@ import {
  * - Immediate role-based redirection ('artisan' -> /artisan/dashboard, 'customer' -> /)
  */
 export default function Register() {
-  const [role, setRole] = useState('customer'); // 'customer' | 'artisan'
+  const [role, setRole] = useState('customer'); // 'customer' | 'artisan' | 'admin'
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     password: '',
     confirmPassword: '',
+    adminPasskey: '',
     studioName: '',
     craftDiscipline: 'Dumbara Weaving & Textiles',
     region: 'Central Province (Kandy)',
@@ -115,6 +116,13 @@ export default function Register() {
       }
     }
 
+    // Admin-specific validation
+    if (role === 'admin') {
+      if (!validateRequired(formData.adminPasskey)) {
+        errs.adminPasskey = 'Admin invite passkey is required.';
+      }
+    }
+
     if (!formData.agreeTerms) {
       errs.agreeTerms = 'You must agree to the Terms of Service & Ethical Heritage Pledge.';
     }
@@ -139,6 +147,7 @@ export default function Register() {
         phone: formData.phone.trim(),
         password: formData.password,
         role,
+        adminPasskey: role === 'admin' ? formData.adminPasskey.trim() : undefined,
         studioName: role === 'artisan' ? formData.studioName.trim() : undefined,
         craftDiscipline: role === 'artisan' ? formData.craftDiscipline : undefined,
         region: role === 'artisan' ? formData.region : undefined,
@@ -150,6 +159,9 @@ export default function Register() {
       if (registeredUser.role === 'artisan') {
         toast.success(`Ayubowan ${registeredUser.name}! Your Artisan Studio is ready.`);
         navigate('/artisan/dashboard', { replace: true });
+      } else if (registeredUser.role === 'admin') {
+        toast.success(`Welcome ${registeredUser.name}! Admin Governance Console is ready.`);
+        navigate('/admin/dashboard', { replace: true });
       } else {
         toast.success(`Welcome to LankaCraft, ${registeredUser.name}!`);
         navigate('/', { replace: true });
@@ -187,53 +199,82 @@ export default function Register() {
           <label className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted text-center">
             Select Your Account Type *
           </label>
-          <div className="grid grid-cols-2 gap-3 p-1.5 bg-cream rounded-2xl border border-cream-dark">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-1.5 bg-cream rounded-2xl border border-cream-dark">
             {/* Customer Option */}
             <button
               type="button"
               onClick={() => {
                 setRole('customer');
-                setErrors((prev) => ({ ...prev, studioName: null, craftDiscipline: null }));
+                setErrors((prev) => ({ ...prev, studioName: null, craftDiscipline: null, adminPasskey: null }));
               }}
-              className={`p-3 rounded-xl flex items-center gap-3 text-left transition ${
+              className={`p-3 rounded-xl flex items-center gap-2.5 text-left transition ${
                 role === 'customer'
                   ? 'bg-white text-green shadow-sm border border-cream-dark'
                   : 'text-brandText-muted hover:text-brandText'
               }`}
             >
               <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                   role === 'customer' ? 'bg-green text-gold' : 'bg-cream-dark text-brandText-light'
                 }`}
               >
                 <ShoppingBag className="w-4 h-4" />
               </div>
               <div>
-                <p className="font-bold text-xs">Collector / Shopper</p>
-                <p className="text-[10px] text-brandText-light line-clamp-1">Discover & buy crafts</p>
+                <p className="font-bold text-xs">Collector</p>
+                <p className="text-[10px] text-brandText-light line-clamp-1">Buy crafts</p>
               </div>
             </button>
 
             {/* Artisan Option */}
             <button
               type="button"
-              onClick={() => setRole('artisan')}
-              className={`p-3 rounded-xl flex items-center gap-3 text-left transition ${
+              onClick={() => {
+                setRole('artisan');
+                setErrors((prev) => ({ ...prev, adminPasskey: null }));
+              }}
+              className={`p-3 rounded-xl flex items-center gap-2.5 text-left transition ${
                 role === 'artisan'
                   ? 'bg-white text-terracotta shadow-sm border border-cream-dark'
                   : 'text-brandText-muted hover:text-brandText'
               }`}
             >
               <div
-                className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                   role === 'artisan' ? 'bg-terracotta text-white' : 'bg-cream-dark text-brandText-light'
                 }`}
               >
                 <Hammer className="w-4 h-4" />
               </div>
               <div>
-                <p className="font-bold text-xs">Master Artisan</p>
-                <p className="text-[10px] text-brandText-light line-clamp-1">Studio & direct sales</p>
+                <p className="font-bold text-xs">Artisan</p>
+                <p className="text-[10px] text-brandText-light line-clamp-1">Studio sales</p>
+              </div>
+            </button>
+
+            {/* Admin Option */}
+            <button
+              type="button"
+              onClick={() => {
+                setRole('admin');
+                setErrors((prev) => ({ ...prev, studioName: null, craftDiscipline: null }));
+              }}
+              className={`p-3 rounded-xl flex items-center gap-2.5 text-left transition ${
+                role === 'admin'
+                  ? 'bg-white text-green shadow-sm border border-cream-dark'
+                  : 'text-brandText-muted hover:text-brandText'
+              }`}
+            >
+              <div
+                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                  role === 'admin' ? 'bg-green text-gold' : 'bg-cream-dark text-brandText-light'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-bold text-xs">Admin</p>
+                <p className="text-[10px] text-brandText-light line-clamp-1">Governance</p>
               </div>
             </button>
           </div>
@@ -241,7 +282,9 @@ export default function Register() {
           <p className="text-[11px] text-brandText-muted text-center pt-1">
             {role === 'customer'
               ? '✨ As a Collector, browse authentic handicrafts, track shipments, and review village makers.'
-              : '🏺 As an Artisan, gain a dedicated studio dashboard, showcase items, and receive direct fair-trade payments.'}
+              : role === 'artisan'
+              ? '🏺 As an Artisan, gain a dedicated studio dashboard, showcase items, and receive direct fair-trade payments.'
+              : '🛡️ As a Platform Admin, vet artisan studios, moderate crafts, and manage platform escrow.'}
           </p>
         </div>
 
@@ -348,6 +391,40 @@ export default function Register() {
               {errors.phone && <p className="mt-1 text-[11px] text-rose-600 font-medium">{errors.phone}</p>}
             </div>
           </div>
+
+          {/* ADMIN INVITE PASSKEY */}
+          {role === 'admin' && (
+            <div className="p-4 bg-cream/70 rounded-2xl border border-cream-dark space-y-2 animate-fade-in">
+              <div className="flex items-center gap-1.5 text-xs text-green font-bold">
+                <ShieldCheck className="w-4 h-4 text-gold" />
+                <span>Platform Admin Verification</span>
+              </div>
+              <div>
+                <label
+                  htmlFor="register-admin-passkey"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-brandText-muted mb-1.5"
+                >
+                  Admin Invite Passkey *
+                </label>
+                <input
+                  id="register-admin-passkey"
+                  name="adminPasskey"
+                  type="password"
+                  value={formData.adminPasskey}
+                  onChange={handleChange}
+                  placeholder="Enter admin passkey (Dev: LANKA-ADMIN-2026)"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border bg-white text-xs text-brandText placeholder:text-brandText-light focus:outline-none focus:ring-1 ${
+                    errors.adminPasskey
+                      ? 'border-rose-400 focus:ring-rose-400'
+                      : 'border-cream-dark focus:ring-terracotta'
+                  }`}
+                />
+                {errors.adminPasskey && (
+                  <p className="mt-1 text-[11px] text-rose-600 font-medium">{errors.adminPasskey}</p>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* ARTISAN-SPECIFIC STUDIO DETAILS */}
           {role === 'artisan' && (

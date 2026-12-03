@@ -133,3 +133,13 @@ export const moderateProduct = asyncHandler(async (req, res) => {
   const updated = await product.save();
   res.json(updated);
 });
+
+/**
+ * @desc    Get all products including flagged items for Admin moderation
+ * @route   GET /api/admin/products
+ * @access  Private (admin)
+ */
+export const getAdminProducts = asyncHandler(async (req, res) => {
+  const products = await Product.find({}).sort('-createdAt');
+  res.json(products);
+});

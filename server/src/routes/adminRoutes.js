@@ -4,6 +4,7 @@ import {
   getAllUsers,
   updateUserRole,
   toggleUserStatus,
+  getAdminProducts,
   moderateProduct,
 } from '../controllers/adminController.js';
 import { protect } from '../middleware/authMiddleware.js';
@@ -27,6 +28,7 @@ router.patch(
   updateUserRole
 );
 router.patch('/users/:id/status', validateObjectId('id'), toggleUserStatus);
+router.get('/products', getAdminProducts);
 router.patch('/products/:id/moderate', validateObjectId('id'), moderateProduct);
 
 export default router;

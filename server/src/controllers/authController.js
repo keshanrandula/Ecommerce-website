@@ -33,6 +33,7 @@ export const registerUser = asyncHandler(async (req, res) => {
     password,
     phone,
     role = 'customer',
+    adminPasskey,
     studioName,
     craftDiscipline,
     region,
@@ -44,8 +45,17 @@ export const registerUser = asyncHandler(async (req, res) => {
     throw new Error('An account with this email already exists');
   }
 
-  // Prevent self-registration directly as admin
-  const safeRole = role === 'artisan' ? 'artisan' : 'customer';
+  let safeRole = 'customer';
+  if (role === 'artisan') {
+    safeRole = 'artisan';
+  } else if (role === 'admin') {
+    const expectedKey = process.env.ADMIN_INVITE_CODE || 'LANKA-ADMIN-2026';
+    if (adminPasskey !== expectedKey) {
+      res.status(403);
+      throw new Error('Invalid Admin Invite Passkey');
+    }
+    safeRole = 'admin';
+  }
 
   const user = await User.create({
     name,
