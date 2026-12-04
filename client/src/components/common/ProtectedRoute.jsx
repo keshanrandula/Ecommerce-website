@@ -21,7 +21,10 @@ export default function ProtectedRoute({ allowedRoles = [] }) {
   }
 
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    const isAdminOnlyRoute =
+      allowedRoles.length > 0 && allowedRoles.every((r) => r === 'admin');
+    const loginPath = isAdminOnlyRoute ? '/admin' : '/login';
+    return <Navigate to={loginPath} state={{ from: location }} replace />;
   }
 
   const userRole = user.role === 'user' ? 'customer' : user.role;

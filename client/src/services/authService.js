@@ -24,7 +24,7 @@ export const authService = {
       const lower = email.toLowerCase();
       const role = lower.includes('admin')
         ? 'admin'
-        : lower.includes('artisan') || lower.includes('maker')
+        : lower.includes('artisan') || lower.includes('maker') || lower === 'rohini@lankacraft.lk'
         ? 'artisan'
         : 'customer';
 

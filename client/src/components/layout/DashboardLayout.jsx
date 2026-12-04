@@ -57,8 +57,13 @@ export default function DashboardLayout({ role = 'artisan' }) {
 
   const handleSignOut = () => {
     logout();
-    toast.info('Signed out from studio.');
-    navigate('/login');
+    if (role === 'admin') {
+      toast.info('Signed out from Admin Console.');
+      navigate('/admin');
+    } else {
+      toast.info('Signed out from Artisan Studio.');
+      navigate('/login');
+    }
   };
 
   return (
@@ -91,7 +96,7 @@ export default function DashboardLayout({ role = 'artisan' }) {
                   Lanka<span className="text-terracotta">Craft</span>
                 </span>
                 <span className="block text-[9px] uppercase font-bold tracking-widest text-gold -mt-1">
-                  Artisan Studio
+                  {role === 'admin' ? 'Admin Console' : 'Artisan Studio'}
                 </span>
               </div>
             </Link>

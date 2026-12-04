@@ -18,7 +18,7 @@ import { useCurrency } from '../../context/CurrencyContext';
  * - User authentication state & quick demo role switching
  */
 export default function Navbar() {
-  const { user, logout, switchRole, isAuthenticated } = useAuth();
+  const { user, logout, isAuthenticated } = useAuth();
   const { cartCount } = useCart();
   const { currency, setCurrency, currencies } = useCurrency();
   const [searchQuery, setSearchQuery] = useState('');
@@ -214,32 +214,6 @@ export default function Navbar() {
                       Admin Moderation Console
                     </Link>
                   )}
-
-                  {/* Demo Role Switcher */}
-                  <div className="px-4 py-2.5 border-t border-cream">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-brandText-light mb-1.5">
-                      Switch Demo Role
-                    </p>
-                    <div className="grid grid-cols-3 gap-1">
-                      {['customer', 'artisan', 'admin'].map((role) => (
-                        <button
-                          key={role}
-                          onClick={() => {
-                            switchRole(role);
-                            setUserDropdownOpen(false);
-                            toast.info(`Switched to ${role} view`);
-                          }}
-                          className={`text-[10px] font-bold py-1 px-1 rounded capitalize transition ${
-                            user.role === role
-                              ? 'bg-green text-white'
-                              : 'bg-cream text-brandText hover:bg-cream-dark'
-                          }`}
-                        >
-                          {role}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
 
                   <button
                     onClick={() => {

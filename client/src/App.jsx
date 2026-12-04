@@ -28,6 +28,7 @@ import MyProducts from './pages/artisan/MyProducts';
 import ArtisanOrders from './pages/artisan/Orders';
 
 // Platform Admin Pages
+import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import ManageArtisans from './pages/admin/ManageArtisans';
 import ManageProducts from './pages/admin/ManageProducts';
@@ -97,6 +98,10 @@ export default function App() {
                   <Route path="/artisan/orders" element={<ArtisanOrders />} />
                 </Route>
               </Route>
+
+              {/* Dedicated Admin Login Portal (/admin) */}
+              <Route path="/admin" element={<AdminLogin />} />
+              <Route path="/admin/login" element={<AdminLogin />} />
 
               {/* Admin Panel Protected Routes */}
               <Route element={<ProtectedRoute allowedRoles={['admin']} />}>

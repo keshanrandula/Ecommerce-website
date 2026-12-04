@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
@@ -24,12 +24,24 @@ export default function Login() {
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { login } = useAuth();
+  const { user, isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   // Retrieve previous redirect location if coming from ProtectedRoute
   const from = location.state?.from?.pathname || '/';
+
+  // Redirect already-authenticated users to their respective workspace
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    if (user.role === 'artisan') {
+      navigate('/artisan/dashboard', { replace: true });
+    } else if (user.role === 'admin') {
+      navigate('/admin/dashboard', { replace: true });
+    } else {
+      navigate(from, { replace: true });
+    }
+  }, [isAuthenticated, user, navigate, from]);
 
   // Form Validation
   const validate = () => {
@@ -50,12 +62,10 @@ export default function Login() {
     return Object.keys(errs).length === 0;
   };
 
-  // Redirect helper based on user role
+  // Redirect helper based on identified user role (Customer vs Artisan)
   const redirectByRole = (role) => {
     if (role === 'artisan') {
       navigate('/artisan/dashboard', { replace: true });
-    } else if (role === 'admin') {
-      navigate('/admin/dashboard', { replace: true });
     } else {
       // Customer: return to intended page (e.g. /checkout) or home
       navigate(from, { replace: true });
@@ -73,9 +83,20 @@ export default function Login() {
 
     try {
       const userData = await authService.login(email.trim().toLowerCase(), password);
-      login({ ...userData, rememberMe });
-      toast.success(`Ayubowan, ${userData.name}! Signed in successfully.`);
-      redirectByRole(userData.role);
+      const normalizedRole = userData.role === 'user' ? 'customer' : userData.role;
+
+      if (normalizedRole === 'admin') {
+        authService.logout();
+        const adminMsg = 'Administrator accounts must sign in at the dedicated Admin Portal (/admin).';
+        setServerError(adminMsg);
+        toast.error(adminMsg);
+        return;
+      }
+
+      login({ ...userData, role: normalizedRole, rememberMe });
+      const roleLabel = normalizedRole === 'artisan' ? 'Artisan Studio' : 'Customer';
+      toast.success(`Ayubowan, ${userData.name}! Signed in as ${roleLabel}.`);
+      redirectByRole(normalizedRole);
     } catch (err) {
       const msg = err.message || 'Invalid email or password.';
       setServerError(msg);
@@ -85,7 +106,7 @@ export default function Login() {
     }
   };
 
-  // Quick 1-Click Demo Login (uses seeded backend accounts when server is online)
+  // Quick 1-Click Demo Login (Customer or Artisan)
   const handleDemoLogin = async (role) => {
     setServerError('');
     setIsSubmitting(true);
@@ -93,7 +114,6 @@ export default function Login() {
     const seededCredentials = {
       customer: 'collector@lankacraft.lk',
       artisan: 'rohini@lankacraft.lk',
-      admin: 'admin@lankacraft.lk',
     };
 
     try {
@@ -101,9 +121,10 @@ export default function Login() {
         seededCredentials[role] || seededCredentials.customer,
         'password123'
       );
-      login(userData);
-      toast.success(`Signed in as Demo ${userData.role.toUpperCase()} (${userData.name})`);
-      redirectByRole(userData.role);
+      const normalizedRole = userData.role === 'user' ? 'customer' : userData.role;
+      login({ ...userData, role: normalizedRole });
+      toast.success(`Signed in as Demo ${normalizedRole.toUpperCase()} (${userData.name})`);
+      redirectByRole(normalizedRole);
     } catch {
       const fallbackProfiles = {
         customer: {
@@ -122,13 +143,6 @@ export default function Login() {
           studioName: 'Dumbara Heritage Looms',
           craftDiscipline: 'Dumbara Geometric Weaving',
           region: 'Dumbara Valley, Kandy',
-        },
-        admin: {
-          _id: 'demo-admin-01',
-          name: 'Anula Perera',
-          email: 'admin@lankacraft.lk',
-          role: 'admin',
-          token: 'demo-admin-jwt-token',
         },
       };
       const selectedProfile = fallbackProfiles[role] || fallbackProfiles.customer;
@@ -155,7 +169,7 @@ export default function Login() {
             Sign In to LankaCraft
           </h1>
           <p className="text-xs text-brandText-muted mt-1.5 max-w-xs mx-auto">
-            Access your island craft studio, saved wishlist, and verified heritage orders
+            One unified sign-in for Customers &amp; Artisans — we automatically route you to your storefront or craft studio.
           </p>
         </div>
 
@@ -304,46 +318,34 @@ export default function Login() {
           </button>
         </form>
 
-        {/* 1-Click Demo Accounts */}
+        {/* 1-Click Demo Accounts (Customer & Artisan) */}
         <div className="pt-4 border-t border-cream">
           <p className="text-[10px] font-bold uppercase tracking-wider text-brandText-light text-center mb-2.5">
             Quick 1-Click Demo Profiles
           </p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => handleDemoLogin('customer')}
-              className="py-2 px-1.5 bg-cream hover:bg-cream-dark border border-cream-dark rounded-xl text-center transition group"
-              title="Sign in as a Customer / Collector"
+              className="py-2 px-2 bg-cream hover:bg-cream-dark border border-cream-dark rounded-xl text-center transition group"
+              title="Sign in as a Customer / User"
             >
               <span className="block text-[11px] font-bold text-brandText group-hover:text-green">
-                Shopper
+                Customer
               </span>
-              <span className="block text-[9px] text-brandText-light">Collector</span>
+              <span className="block text-[9px] text-brandText-light">Storefront</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleDemoLogin('artisan')}
-              className="py-2 px-1.5 bg-terracotta/10 hover:bg-terracotta/20 border border-terracotta/20 rounded-xl text-center transition group"
+              className="py-2 px-2 bg-terracotta/10 hover:bg-terracotta/20 border border-terracotta/20 rounded-xl text-center transition group"
               title="Sign in as an Artisan Maker"
             >
               <span className="block text-[11px] font-bold text-terracotta">
                 Artisan
               </span>
-              <span className="block text-[9px] text-brandText-light">Studio</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleDemoLogin('admin')}
-              className="py-2 px-1.5 bg-green/10 hover:bg-green/20 border border-green/20 rounded-xl text-center transition group"
-              title="Sign in as Platform Admin"
-            >
-              <span className="block text-[11px] font-bold text-green">
-                Admin
-              </span>
-              <span className="block text-[9px] text-brandText-light">Console</span>
+              <span className="block text-[9px] text-brandText-light">Craft Studio</span>
             </button>
           </div>
         </div>
