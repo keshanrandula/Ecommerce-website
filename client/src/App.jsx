@@ -20,6 +20,8 @@ import Checkout from './pages/Checkout';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ArtisanProfile from './pages/ArtisanProfile';
+import AboutUs from './pages/AboutUs';
+import ContactUs from './pages/ContactUs';
 
 // Artisan Studio Pages
 import ArtisanDashboard from './pages/artisan/Dashboard';
@@ -78,6 +80,8 @@ export default function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/artisan/:id" element={<ArtisanProfile />} />
+                <Route path="/about" element={<AboutUs />} />
+                <Route path="/contact" element={<ContactUs />} />
 
                 {/* Protected Checkout Route */}
                 <Route element={<ProtectedRoute allowedRoles={['customer', 'artisan', 'admin']} />}>

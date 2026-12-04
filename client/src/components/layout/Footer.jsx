@@ -110,10 +110,10 @@ export default function Footer() {
               Artisan Support
             </h5>
             <ul className="space-y-2 text-xs">
+              <li><Link to="/about" className="hover:text-white transition">About Us</Link></li>
+              <li><Link to="/contact" className="hover:text-white transition">Contact Us</Link></li>
               <li><Link to="/register" className="hover:text-white transition">Apply as Master Artisan</Link></li>
               <li><Link to="/artisan/dashboard" className="hover:text-white transition">Village Studio Portal</Link></li>
-              <li><Link to="/docs/proposal.md" className="hover:text-white transition">Fair Trade Charter</Link></li>
-              <li><Link to="/docs/wireframes.md" className="hover:text-white transition">Living Heritage Standards</Link></li>
             </ul>
           </div>
 

@@ -106,7 +106,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-8 text-xs font-bold uppercase tracking-wider text-brandText" aria-label="Primary Navigation">
+        <nav className="hidden lg:flex items-center gap-6 text-xs font-bold uppercase tracking-wider text-brandText" aria-label="Primary Navigation">
           <Link to="/" className="hover:text-terracotta transition focus-visible:text-terracotta">
             Home
           </Link>
@@ -121,6 +121,12 @@ export default function Navbar() {
           </Link>
           <Link to="/artisan/art-rohini" className="hover:text-terracotta transition focus-visible:text-terracotta">
             Artisans
+          </Link>
+          <Link to="/about" className="hover:text-terracotta transition focus-visible:text-terracotta">
+            About Us
+          </Link>
+          <Link to="/contact" className="hover:text-terracotta transition focus-visible:text-terracotta">
+            Contact Us
           </Link>
         </nav>
 
@@ -283,6 +289,12 @@ export default function Navbar() {
             </Link>
             <Link to="/artisan/art-rohini" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
               Master Artisans
+            </Link>
+            <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
+              About Us
+            </Link>
+            <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
+              Contact Us
             </Link>
             {user?.role === 'artisan' && (
               <Link to="/artisan/dashboard" onClick={() => setMobileMenuOpen(false)} className="py-1.5 text-green">
