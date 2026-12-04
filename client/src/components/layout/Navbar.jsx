@@ -106,7 +106,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-6 text-xs font-bold uppercase tracking-wider text-brandText" aria-label="Primary Navigation">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-[11px] xl:text-xs font-bold uppercase tracking-wider text-brandText whitespace-nowrap" aria-label="Primary Navigation">
           <Link to="/" className="hover:text-terracotta transition focus-visible:text-terracotta">
             Home
           </Link>
@@ -134,7 +134,7 @@ export default function Navbar() {
         </nav>
 
         {/* Search Bar - Desktop */}
-        <form onSubmit={handleSearchSubmit} className="hidden md:flex flex-1 max-w-xs relative" role="search">
+        <form onSubmit={handleSearchSubmit} className="hidden md:flex flex-1 max-w-[180px] xl:max-w-xs relative" role="search">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-brandText-light" aria-hidden="true" />
           <input
             type="text"

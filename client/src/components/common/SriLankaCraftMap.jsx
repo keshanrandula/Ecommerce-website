@@ -15,15 +15,16 @@ import { useCurrency } from '../../context/CurrencyContext';
 export default function SriLankaCraftMap() {
   const [selectedRegionId, setSelectedRegionId] = useState('kandy');
   const [allProducts, setAllProducts] = useState(mockProducts);
-  const { formatPrice } = useCurrency();
+  const { format } = useCurrency();
 
   useEffect(() => {
     let active = true;
     productService
       .getAll()
       .then((data) => {
-        if (active && Array.isArray(data) && data.length > 0) {
-          setAllProducts(data);
+        const list = Array.isArray(data) ? data : data?.products;
+        if (active && Array.isArray(list) && list.length > 0) {
+          setAllProducts(list);
         }
       })
       .catch(() => {
@@ -89,6 +90,8 @@ export default function SriLankaCraftMap() {
 
             <div className="w-full max-w-[300px] mx-auto">
               <svg
+                width="320"
+                height="420"
                 viewBox="0 0 320 420"
                 className="w-full h-auto drop-shadow-sm select-none"
                 role="img"
@@ -337,7 +340,7 @@ export default function SriLankaCraftMap() {
                             {product.name}
                           </p>
                           <p className="text-xs font-black text-terracotta">
-                            {formatPrice(product.price)}
+                            {format(product.price)}
                           </p>
                         </div>
                       </Link>
