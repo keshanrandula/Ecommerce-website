@@ -3,6 +3,7 @@ import Hero from './Hero';
 import CategoryGrid from './CategoryGrid';
 import FeaturedProducts from './FeaturedProducts';
 import MeetTheMakers from './MeetTheMakers';
+import SriLankaCraftMap from '../../components/common/SriLankaCraftMap';
 import Features from './Features';
 import HowItWorks from './HowItWorks';
 import Testimonials from './Testimonials';
@@ -20,6 +21,7 @@ export default function Home() {
       <CategoryGrid />
       <FeaturedProducts />
       <MeetTheMakers />
+      <SriLankaCraftMap />
       <Features />
       <HowItWorks />
       <Testimonials />

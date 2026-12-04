@@ -122,6 +122,9 @@ export default function Navbar() {
           <Link to="/artisan/art-rohini" className="hover:text-terracotta transition focus-visible:text-terracotta">
             Artisans
           </Link>
+          <Link to="/craft-map" className="hover:text-terracotta transition focus-visible:text-terracotta">
+            Craft Map
+          </Link>
           <Link to="/about" className="hover:text-terracotta transition focus-visible:text-terracotta">
             About Us
           </Link>
@@ -289,6 +292,9 @@ export default function Navbar() {
             </Link>
             <Link to="/artisan/art-rohini" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
               Master Artisans
+            </Link>
+            <Link to="/craft-map" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
+              Craft Map
             </Link>
             <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
               About Us
