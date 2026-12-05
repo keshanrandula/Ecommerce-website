@@ -10,13 +10,17 @@ const isCloudinaryConfigured = () =>
       process.env.CLOUDINARY_API_SECRET
   );
 
-if (isCloudinaryConfigured()) {
+const ensureCloudinaryConfigured = () => {
+  if (!isCloudinaryConfigured()) return false;
   cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET,
   });
-}
+  return true;
+};
+
+ensureCloudinaryConfigured();
 
 /**
  * Upload an image buffer (from Multer memoryStorage) to Cloudinary.
@@ -28,7 +32,7 @@ if (isCloudinaryConfigured()) {
  * @returns {Promise<{url: string, publicId: string | null}>}
  */
 export const uploadImageBuffer = (fileBuffer, mimetype = 'image/jpeg', folder = 'lankacraft') => {
-  if (!isCloudinaryConfigured()) {
+  if (!ensureCloudinaryConfigured()) {
     const base64 = fileBuffer.toString('base64');
     return Promise.resolve({
       url: `data:${mimetype};base64,${base64}`,
@@ -52,7 +56,7 @@ export const uploadImageBuffer = (fileBuffer, mimetype = 'image/jpeg', folder = 
  * Delete an image from Cloudinary by public ID
  */
 export const deleteCloudinaryImage = async (publicId) => {
-  if (!publicId || !isCloudinaryConfigured()) return null;
+  if (!publicId || !ensureCloudinaryConfigured()) return null;
   return cloudinary.uploader.destroy(publicId);
 };
 
