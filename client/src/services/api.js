@@ -38,10 +38,15 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // Clear token if expired or invalid
-      localStorage.removeItem('lankacraft_token');
-      localStorage.removeItem('lankacraft_user');
-      localStorage.removeItem('token');
+      const reqUrl = error.config?.url || '';
+      const isAuthEndpoint = reqUrl.includes('/auth/login') || reqUrl.includes('/auth/register');
+      if (!isAuthEndpoint) {
+        // Clear stale/invalid session and notify AuthContext
+        localStorage.removeItem('lankacraft_token');
+        localStorage.removeItem('lankacraft_user');
+        localStorage.removeItem('token');
+        window.dispatchEvent(new Event('lankacraft:unauthorized'));
+      }
     }
     return Promise.reject(error);
   }

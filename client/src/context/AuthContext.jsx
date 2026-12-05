@@ -32,6 +32,13 @@ export const AuthProvider = ({ children }) => {
     }
   }, [user]);
 
+  // Sync logout if any API request returns 401 Unauthorized
+  useEffect(() => {
+    const handleUnauthorized = () => setUser(null);
+    window.addEventListener('lankacraft:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('lankacraft:unauthorized', handleUnauthorized);
+  }, []);
+
   /**
    * Log in user with credential response object
    */
