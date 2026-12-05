@@ -1,6 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, ArrowRight, Sparkles, Hammer, Star, Compass } from 'lucide-react';
+import {
+  MapPin,
+  ArrowRight,
+  Sparkles,
+  Hammer,
+  Star,
+  Compass,
+  MessageCircle,
+} from 'lucide-react';
 import craftRegions, { craftRegionMap } from '../../data/craftRegions';
 import artisanService from '../../services/artisanService';
 import productService from '../../services/productService';
@@ -8,8 +16,8 @@ import { useCurrency } from '../../context/CurrencyContext';
 
 /**
  * Interactive Sri Lanka Craft Map Component
- * Allows users to click heritage regions on an SVG map of Sri Lanka
- * to filter and explore regional crafts and master artisans.
+ * Features a stylized heritage island map with animated craft hubs,
+ * live regional filtering for artisans & products, and direct AI Concierge integration.
  */
 export default function SriLankaCraftMap() {
   const [selectedRegionId, setSelectedRegionId] = useState('kandy');
@@ -36,7 +44,6 @@ export default function SriLankaCraftMap() {
 
   const selectedRegion = craftRegionMap[selectedRegionId] || craftRegions[0];
 
-  // Match artisans belonging to the selected region (supports both DB records and IDs)
   const regionArtisans = useMemo(() => {
     const idSet = new Set(selectedRegion.artisanIds);
     const matched = allArtisans.filter((a) => {
@@ -47,7 +54,6 @@ export default function SriLankaCraftMap() {
     return (matched.length > 0 ? matched : allArtisans).slice(0, 2);
   }, [allArtisans, selectedRegion]);
 
-  // Filter products matching the selected region's category or keywords
   const regionProducts = useMemo(() => {
     const matches = allProducts.filter((p) => {
       const catMatch =
@@ -58,6 +64,19 @@ export default function SriLankaCraftMap() {
     });
     return matches.slice(0, 3);
   }, [allProducts, selectedRegion]);
+
+  // Dispatch event to open CraftChatbot with a tailored regional question
+  const handleAskBot = () => {
+    const shortName = selectedRegion.name.split(' & ')[0];
+    window.dispatchEvent(
+      new CustomEvent('lankacraft:ask-bot', {
+        detail: {
+          regionName: selectedRegion.name,
+          prompt: `Tell me about the heritage crafts, master artisans, and available products from ${selectedRegion.name} (${shortName}) with their prices.`,
+        },
+      })
+    );
+  };
 
   return (
     <section
@@ -79,36 +98,54 @@ export default function SriLankaCraftMap() {
             Explore Crafts by Sri Lankan Region
           </h2>
           <p className="text-xs sm:text-sm text-brandText-muted mt-3 leading-relaxed">
-            Click any heritage craft hub on the island map to discover regional techniques, master artisans, and authentic handcrafted pieces.
+            Select a heritage hub on the island map to explore regional crafts, meet village makers, or ask our Craft AI Concierge for deeper heritage stories.
           </p>
         </div>
 
         {/* Main 2-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Interactive SVG Map of Sri Lanka */}
-          <div className="lg:col-span-5 bg-cream rounded-3xl border border-cream-dark p-6 sm:p-8 flex flex-col items-center space-y-5 shadow-sm">
-            <div className="w-full flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-brandText-muted">
-              <span>Sri Lanka Craft Hubs</span>
-              <span className="text-terracotta">{craftRegions.length} Active Regions</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left Column: Stylized Heritage Ocean & SVG Map */}
+          <div className="lg:col-span-5 rounded-3xl border border-gold/30 bg-gradient-to-br from-[#0e291e] via-[#1B4332] to-[#123023] p-6 sm:p-7 flex flex-col justify-between space-y-5 shadow-xl relative overflow-hidden">
+            {/* Top Bar */}
+            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-cream/80 relative z-10">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
+                Pearl of the Indian Ocean
+              </span>
+              <span className="text-gold">{craftRegions.length} Craft Hubs</span>
             </div>
 
-            <div className="w-full max-w-[300px] mx-auto">
+            {/* SVG Map Container */}
+            <div className="w-full max-w-[310px] mx-auto relative z-10">
               <svg
                 width="320"
                 height="420"
                 viewBox="0 0 320 420"
-                className="w-full h-auto drop-shadow-sm select-none"
+                className="w-full h-auto drop-shadow-2xl select-none"
                 role="img"
                 aria-label="Interactive Craft Map of Sri Lanka"
               >
-                {/* Ocean / Grid subtle backdrop */}
                 <defs>
-                  <radialGradient id="islandGlow" cx="50%" cy="50%" r="55%">
-                    <stop offset="0%" stopColor="#1B4332" stopOpacity="0.16" />
-                    <stop offset="100%" stopColor="#1B4332" stopOpacity="0.04" />
+                  <linearGradient id="islandLand" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#FAF7F0" />
+                    <stop offset="100%" stopColor="#E9E0CE" />
+                  </linearGradient>
+                  <radialGradient id="oceanHalo" cx="50%" cy="50%" r="55%">
+                    <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#D4AF37" stopOpacity="0" />
                   </radialGradient>
                 </defs>
-                <circle cx="160" cy="215" r="150" fill="url(#islandGlow)" />
+
+                {/* Subtle Map Coordinate Grid */}
+                <g stroke="#D4AF37" strokeOpacity="0.12" strokeWidth="1">
+                  <line x1="20" y1="105" x2="300" y2="105" strokeDasharray="4 4" />
+                  <line x1="20" y1="210" x2="300" y2="210" strokeDasharray="4 4" />
+                  <line x1="20" y1="315" x2="300" y2="315" strokeDasharray="4 4" />
+                  <line x1="160" y1="20" x2="160" y2="400" strokeDasharray="4 4" />
+                </g>
+
+                {/* Golden Halo behind Island */}
+                <circle cx="160" cy="210" r="155" fill="url(#oceanHalo)" />
 
                 {/* Sri Lanka Island Silhouette */}
                 <path
@@ -120,36 +157,56 @@ export default function SriLankaCraftMap() {
                      L102 346 L94 316 L88 282 L82 246
                      L86 212 L88 176 L86 142 L94 112
                      L102 88 L98 66 L112 46 Z"
-                  fill="#1B4332"
-                  fillOpacity="0.92"
+                  fill="url(#islandLand)"
                   stroke="#D4AF37"
                   strokeWidth="2.5"
                   strokeLinejoin="round"
                 />
 
-                {/* Jaffna Peninsula / Northern Lagoon detail */}
+                {/* Jaffna Peninsula */}
                 <path
                   d="M116 34 L138 30 L142 42 L122 46 Z"
                   fill="#2D6A4F"
-                  fillOpacity="0.65"
+                  fillOpacity="0.22"
                 />
 
-                {/* Subtle Highland Contour */}
+                {/* Central Highlands Contour */}
                 <ellipse
                   cx="166"
-                  cy="228"
+                  cy="226"
                   rx="36"
-                  ry="46"
-                  fill="#D4AF37"
+                  ry="48"
+                  fill="#2D6A4F"
                   fillOpacity="0.1"
-                  stroke="#D4AF37"
-                  strokeOpacity="0.3"
+                  stroke="#2D6A4F"
+                  strokeOpacity="0.28"
                   strokeDasharray="3 3"
                 />
+
+                {/* Heritage Trade Route Arcs connecting hubs */}
+                <path
+                  d="M96 242 Q130 220 162 214 T176 252 M162 214 L166 178 M96 242 Q98 282 112 312 L128 338"
+                  fill="none"
+                  stroke="#C4622D"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.5"
+                  strokeDasharray="3 3"
+                />
+
+                {/* Compass Rose Badge (Top Right) */}
+                <g transform="translate(274, 52)" opacity="0.85">
+                  <circle cx="0" cy="0" r="18" fill="#133325" stroke="#D4AF37" strokeWidth="1.2" />
+                  <path d="M0 -13 L3 -3 L13 0 L3 3 L0 13 L-3 3 L-13 0 L-3 -3 Z" fill="#D4AF37" />
+                  <text x="0" y="-22" textAnchor="middle" className="fill-gold text-[9px] font-bold">
+                    N
+                  </text>
+                </g>
 
                 {/* Interactive Region Pins */}
                 {craftRegions.map((region) => {
                   const isActive = region.id === selectedRegionId;
+                  const shortLabel = region.name.split(' ')[0];
+                  const labelRight = region.coords.x >= 160;
                   return (
                     <g
                       key={region.id}
@@ -166,41 +223,49 @@ export default function SriLankaCraftMap() {
                       aria-pressed={isActive}
                       className="cursor-pointer focus:outline-none group"
                     >
-                      {/* Pulsing halo for active pin */}
                       {isActive && (
-                        <circle
-                          cx={region.coords.x}
-                          cy={region.coords.y}
-                          r="15"
-                          fill="#C4622D"
-                          fillOpacity="0.32"
-                        />
+                        <>
+                          <circle
+                            cx={region.coords.x}
+                            cy={region.coords.y}
+                            r="18"
+                            fill="#C4622D"
+                            fillOpacity="0.25"
+                            className="animate-ping"
+                          />
+                          <circle
+                            cx={region.coords.x}
+                            cy={region.coords.y}
+                            r="13"
+                            fill="#C4622D"
+                            fillOpacity="0.35"
+                          />
+                        </>
                       )}
                       <circle
                         cx={region.coords.x}
                         cy={region.coords.y}
-                        r={isActive ? '8' : '6'}
-                        fill={isActive ? '#C4622D' : '#D4AF37'}
-                        stroke="#FFFFFF"
-                        strokeWidth="2"
+                        r={isActive ? '7.5' : '5.5'}
+                        fill={isActive ? '#C4622D' : '#1B4332'}
+                        stroke={isActive ? '#FFFFFF' : '#D4AF37'}
+                        strokeWidth="2.2"
                         className="transition-all duration-200"
                       />
-                      {/* Label pill */}
                       <text
-                        x={region.coords.x + (region.coords.x > 165 ? 11 : -11)}
+                        x={region.coords.x + (labelRight ? 11 : -11)}
                         y={region.coords.y + 4}
-                        textAnchor={region.coords.x > 165 ? 'start' : 'end'}
-                        className={`text-[10px] font-bold transition-colors ${
-                          isActive ? 'fill-terracotta' : 'fill-brandText'
+                        textAnchor={labelRight ? 'start' : 'end'}
+                        className={`text-[10px] font-extrabold transition-colors ${
+                          isActive ? 'fill-terracotta' : 'fill-green-dark'
                         }`}
                         style={{
                           paintOrder: 'stroke',
                           stroke: '#FAF7F0',
-                          strokeWidth: '3px',
+                          strokeWidth: '3.5px',
                           strokeLinejoin: 'round',
                         }}
                       >
-                        {region.name.split(' ')[0]}
+                        {shortLabel}
                       </text>
                     </g>
                   );
@@ -208,8 +273,8 @@ export default function SriLankaCraftMap() {
               </svg>
             </div>
 
-            {/* Mobile & Quick Tap Region Pills */}
-            <div className="w-full flex flex-wrap justify-center gap-2 pt-2 border-t border-cream-dark">
+            {/* Quick Tap Region Pills */}
+            <div className="w-full flex flex-wrap justify-center gap-1.5 pt-3 border-t border-white/10 relative z-10">
               {craftRegions.map((region) => {
                 const isActive = region.id === selectedRegionId;
                 return (
@@ -219,8 +284,8 @@ export default function SriLankaCraftMap() {
                     onClick={() => setSelectedRegionId(region.id)}
                     className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition flex items-center gap-1 ${
                       isActive
-                        ? 'bg-terracotta text-white shadow-sm'
-                        : 'bg-white text-brandText-muted border border-cream-dark hover:border-terracotta hover:text-terracotta'
+                        ? 'bg-terracotta text-white shadow-md ring-2 ring-gold/40'
+                        : 'bg-white/10 text-cream/85 hover:bg-white/20 hover:text-white'
                     }`}
                   >
                     <MapPin className="w-3 h-3" aria-hidden="true" />
@@ -231,10 +296,10 @@ export default function SriLankaCraftMap() {
             </div>
           </div>
 
-          {/* Right Column: Selected Region Details, Artisans & Filtered Crafts */}
-          <div className="lg:col-span-7 bg-cream/60 rounded-3xl border border-cream-dark p-6 sm:p-8 space-y-6">
-            {/* Region Title & Story */}
-            <div className="space-y-3 border-b border-cream-dark pb-5">
+          {/* Right Column: Selected Region Details, AI Concierge Action, Artisans & Crafts */}
+          <div className="lg:col-span-7 bg-cream/60 rounded-3xl border border-cream-dark p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            {/* Region Title, Story & AI Button */}
+            <div className="space-y-4 border-b border-cream-dark pb-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green text-gold text-[10px] font-bold uppercase tracking-wider">
                   <MapPin className="w-3 h-3" aria-hidden="true" />
@@ -245,9 +310,22 @@ export default function SriLankaCraftMap() {
                 </span>
               </div>
 
-              <h3 className="text-2xl sm:text-3xl font-serif font-black text-green">
-                {selectedRegion.name}
-              </h3>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h3 className="text-2xl sm:text-3xl font-serif font-black text-green">
+                  {selectedRegion.name}
+                </h3>
+
+                {/* Direct AI Chatbot Integration Button */}
+                <button
+                  type="button"
+                  onClick={handleAskBot}
+                  className="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-green hover:bg-green-dark text-gold text-xs font-bold shadow-sm transition active:scale-95 border border-gold/30"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Ask AI About {selectedRegion.name.split(' & ')[0]}</span>
+                </button>
+              </div>
+
               <p className="text-xs sm:text-sm text-brandText-muted leading-relaxed">
                 {selectedRegion.description}
               </p>

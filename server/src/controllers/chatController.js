@@ -58,6 +58,14 @@ LANKACRAFT STOREFRONT KNOWLEDGE:
 CATEGORIES:
 ${catText || 'Ceylon Tea, Spices & Botanicals, Dumbara Weaving, Handloom Textiles, Wood Carving & Masks, Stoneware & Pottery'}
 
+SRI LANKAN CRAFT MAP REGIONS:
+- Kandy & Dumbara Valley (Central Province): UNESCO-inscribed Dumbara geometric cotton tapestries & Pilimathalawa lost-wax brassware.
+- Matale & Knuckles Foothills (Central Province): Heirloom spices, wild botanical dyes & Matale lacquerware.
+- Nuwara Eliya & Uva (Central & Uva Highlands): Single-estate high-altitude Ceylon Silver Tips & orthodox black teas.
+- Kelaniya & Colombo (Western Province): Riverbed red clay terracotta & wood-kiln fired earthenware.
+- Ambalangoda (Southern Province): Hand-carved Kaduru wood Raksha & Kolam masks painted with natural mineral pigments.
+- Galle Maritime Heritage (Southern Province): Coastal handloom textiles, organic cotton wraps & heritage crafts.
+
 MASTER ARTISANS:
 ${artText}
 

@@ -27,6 +27,7 @@ export default function CraftChatbot() {
   ]);
 
   const messagesEndRef = useRef(null);
+  const sendMessageRef = useRef(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -74,6 +75,22 @@ export default function CraftChatbot() {
       setIsTyping(false);
     }
   };
+
+  sendMessageRef.current = sendUserMessage;
+
+  useEffect(() => {
+    const handleAskBot = (event) => {
+      const prompt = event?.detail?.prompt;
+      if (!prompt) return;
+      setIsOpen(true);
+      setTimeout(() => {
+        sendMessageRef.current?.(prompt);
+      }, 120);
+    };
+
+    window.addEventListener('lankacraft:ask-bot', handleAskBot);
+    return () => window.removeEventListener('lankacraft:ask-bot', handleAskBot);
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
