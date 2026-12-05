@@ -17,7 +17,12 @@ export default function ArtisanProfile() {
 
     const loadArtisan = async () => {
       try {
-        let profile = await artisanService.getById(id);
+        let profile = null;
+        try {
+          profile = await artisanService.getById(id);
+        } catch {
+          profile = null;
+        }
 
         // Support legacy slug/demo links (e.g. /artisan/art-rohini) by matching from DB list
         if (!profile) {

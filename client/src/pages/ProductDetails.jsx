@@ -43,7 +43,10 @@ export default function ProductDetails() {
     setLoading(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    Promise.all([productService.getById(id), productService.getAll()])
+    Promise.all([
+      productService.getById(id).catch(() => null),
+      productService.getAll().catch(() => []),
+    ])
       .then(async ([fetchedProduct, allList]) => {
         if (!active) return;
         const list = Array.isArray(allList) ? allList : allList?.products || [];
