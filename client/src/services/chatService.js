@@ -6,7 +6,7 @@ export const chatService = {
    * POST /api/chat
    */
   sendMessage: async (message, history = []) => {
-    const response = await api.post('/chat', { message, history });
+    const response = await api.post('/chat', { message, history }, { timeout: 35000 });
     return response.data;
   },
 };
