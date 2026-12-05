@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import CraftChatbot from '../common/CraftChatbot';
 
 /**
  * MainLayout Component
@@ -20,6 +21,9 @@ export default function MainLayout() {
 
       {/* Global Footer */}
       <Footer />
+
+      {/* Floating Heritage AI Concierge */}
+      <CraftChatbot />
     </div>
   );
 }
