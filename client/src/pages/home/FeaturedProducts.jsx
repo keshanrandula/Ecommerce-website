@@ -1,21 +1,37 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import ProductCard from '../../components/product/ProductCard';
-import products from '../../data/products';
+import productService from '../../services/productService';
 
 /**
  * FeaturedProducts Component (Curated Masterpieces)
- * Renders the handpicked pieces grid with category/tab filters.
+ * Fetches curated craft listings from the database with tab filtering.
  */
 export default function FeaturedProducts() {
   const [activeTab, setActiveTab] = useState('all');
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const filteredProducts = products.filter((p) => {
-    if (activeTab === 'all') return true;
-    if (activeTab === 'bestsellers') return p.tab === 'bestsellers';
-    if (activeTab === 'new') return p.tab === 'new';
-    if (activeTab === 'eco') return p.tab === 'eco';
-    return true;
-  });
+  useEffect(() => {
+    let active = true;
+    productService
+      .getAll()
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data?.products || [];
+        if (active) setProducts(list);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredProducts = useMemo(() => {
+    if (activeTab === 'all') return products;
+    return products.filter((p) => p.tab === activeTab);
+  }, [products, activeTab]);
 
   return (
     <section className="py-20 bg-cream-card/60 border-b border-cream-dark" aria-labelledby="featured-products-heading">
@@ -60,11 +76,19 @@ export default function FeaturedProducts() {
         </div>
 
         {/* Product Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredProducts.slice(0, 8).map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="h-80 rounded-2xl bg-cream-dark/60 animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {filteredProducts.slice(0, 8).map((product) => (
+              <ProductCard key={product._id || product.id} product={product} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

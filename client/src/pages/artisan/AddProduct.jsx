@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { categories } from '../../data/categories';
 import productService from '../../services/productService';
 import {
   Upload,
@@ -21,9 +20,10 @@ export default function AddProduct() {
   const navigate = useNavigate();
   const isEditMode = Boolean(id);
 
+  const [categories, setCategories] = useState([]);
   const [formData, setFormData] = useState({
     name: '',
-    category: categories[0]?.name || 'Dumbara Weaving',
+    category: 'Dumbara Weaving',
     price: '',
     countInStock: '5',
     image: '',
@@ -38,6 +38,21 @@ export default function AddProduct() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    productService
+      .getCategories()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setCategories(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const samplePresets = [
     {
@@ -264,7 +279,7 @@ export default function AddProduct() {
                   className="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-white text-xs text-brandText focus:outline-none focus:ring-1 focus:ring-terracotta cursor-pointer"
                 >
                   {categories.map((c) => (
-                    <option key={c.id || c.name} value={c.name}>
+                    <option key={c._id || c.id || c.name} value={c.name}>
                       {c.name}
                     </option>
                   ))}

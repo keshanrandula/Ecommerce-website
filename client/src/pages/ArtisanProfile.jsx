@@ -1,21 +1,86 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { artisans } from '../data/artisans';
-import { products } from '../data/products';
+import artisanService from '../services/artisanService';
+import productService from '../services/productService';
 import ProductCard from '../components/product/ProductCard';
 import { MapPin, Award, Star, ArrowLeft } from 'lucide-react';
 
 export default function ArtisanProfile() {
   const { id } = useParams();
-  const artisan = artisans.find((a) => a.id === id) || artisans[0];
-  const artisanProducts = products.filter((p) => p.artisanId === artisan.id);
+  const [artisan, setArtisan] = useState(null);
+  const [artisanProducts, setArtisanProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+
+    const loadArtisan = async () => {
+      try {
+        let profile = await artisanService.getById(id);
+
+        // Support legacy slug/demo links (e.g. /artisan/art-rohini) by matching from DB list
+        if (!profile) {
+          const allArtisans = await artisanService.getAll();
+          if (Array.isArray(allArtisans) && allArtisans.length > 0) {
+            const slug = id?.replace(/^art-/, '').toLowerCase() || '';
+            profile =
+              allArtisans.find((a) => a.name?.toLowerCase().includes(slug)) ||
+              allArtisans[0];
+          }
+        }
+
+        if (!active) return;
+        setArtisan(profile);
+
+        if (profile) {
+          if (Array.isArray(profile.products)) {
+            setArtisanProducts(profile.products);
+          } else {
+            const prods = await productService.getByArtisan(profile._id || profile.id);
+            if (active && Array.isArray(prods)) {
+              setArtisanProducts(prods);
+            }
+          }
+        }
+      } catch {
+        // Handled by empty state below
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadArtisan();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="h-80 rounded-3xl bg-cream-dark/60 animate-pulse" />
+      </div>
+    );
+  }
+
+  if (!artisan) {
+    return (
+      <div className="py-20 text-center space-y-4">
+        <h1 className="text-2xl font-serif font-bold text-green">Artisan Studio Not Found</h1>
+        <Link to="/shop" className="text-xs font-bold text-terracotta hover:underline">
+          Return to Marketplace
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div>
       {/* Cover Banner */}
       <div className="relative h-64 sm:h-80 bg-stone-900 overflow-hidden">
         <img
-          src={artisan.coverImage}
+          src={artisan.coverImage || artisan.studioImage}
           alt={artisan.brandName}
           className="w-full h-full object-cover opacity-60"
         />
@@ -61,7 +126,7 @@ export default function ArtisanProfile() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {artisan.badges.map((b, i) => (
+            {(artisan.badges || []).map((b, i) => (
               <span key={i} className="text-xs font-bold bg-stone-100 text-stone-700 px-3 py-1.5 rounded-xl">
                 {b}
               </span>
@@ -87,7 +152,7 @@ export default function ArtisanProfile() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {artisanProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <ProductCard key={p._id || p.id} product={p} />
             ))}
           </div>
         </div>

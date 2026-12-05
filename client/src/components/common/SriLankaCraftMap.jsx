@@ -2,8 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, ArrowRight, Sparkles, Hammer, Star, Compass } from 'lucide-react';
 import craftRegions, { craftRegionMap } from '../../data/craftRegions';
-import artisans from '../../data/artisans';
-import { products as mockProducts } from '../../data/products';
+import artisanService from '../../services/artisanService';
 import productService from '../../services/productService';
 import { useCurrency } from '../../context/CurrencyContext';
 
@@ -14,22 +13,22 @@ import { useCurrency } from '../../context/CurrencyContext';
  */
 export default function SriLankaCraftMap() {
   const [selectedRegionId, setSelectedRegionId] = useState('kandy');
-  const [allProducts, setAllProducts] = useState(mockProducts);
+  const [allProducts, setAllProducts] = useState([]);
+  const [allArtisans, setAllArtisans] = useState([]);
   const { format } = useCurrency();
 
   useEffect(() => {
     let active = true;
-    productService
-      .getAll()
-      .then((data) => {
-        const list = Array.isArray(data) ? data : data?.products;
-        if (active && Array.isArray(list) && list.length > 0) {
-          setAllProducts(list);
+    Promise.all([productService.getAll(), artisanService.getAll()])
+      .then(([prodData, artData]) => {
+        if (!active) return;
+        const prodList = Array.isArray(prodData) ? prodData : prodData?.products || [];
+        setAllProducts(prodList);
+        if (Array.isArray(artData)) {
+          setAllArtisans(artData);
         }
       })
-      .catch(() => {
-        // Keep mockProducts fallback silently
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -37,11 +36,16 @@ export default function SriLankaCraftMap() {
 
   const selectedRegion = craftRegionMap[selectedRegionId] || craftRegions[0];
 
-  // O(N) lookup of artisans belonging to the selected region
+  // Match artisans belonging to the selected region (supports both DB records and IDs)
   const regionArtisans = useMemo(() => {
     const idSet = new Set(selectedRegion.artisanIds);
-    return artisans.filter((a) => idSet.has(a.id));
-  }, [selectedRegion]);
+    const matched = allArtisans.filter((a) => {
+      if (idSet.has(a.id) || idSet.has(a._id)) return true;
+      const text = `${a.location || ''} ${a.region || ''} ${a.craft || ''} ${a.brandName || ''}`.toLowerCase();
+      return selectedRegion.keywords.some((kw) => text.includes(kw));
+    });
+    return (matched.length > 0 ? matched : allArtisans).slice(0, 2);
+  }, [allArtisans, selectedRegion]);
 
   // Filter products matching the selected region's category or keywords
   const regionProducts = useMemo(() => {
@@ -271,8 +275,8 @@ export default function SriLankaCraftMap() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {regionArtisans.map((artisan) => (
                   <Link
-                    key={artisan.id}
-                    to={`/artisan/${artisan.id}`}
+                    key={artisan._id || artisan.id}
+                    to={`/artisan/${artisan._id || artisan.id}`}
                     className="bg-white p-3.5 rounded-2xl border border-cream-dark hover:border-terracotta transition flex items-center gap-3 group shadow-sm"
                   >
                     <img

@@ -82,7 +82,7 @@ export default function ArtisanCard({ artisan }) {
       {/* Footer Link */}
       <div className="p-6 pt-0 border-t border-cream mt-2">
         <Link
-          to={`/artisan/${artisan.id}`}
+          to={`/artisan/${artisan._id || artisan.id}`}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-terracotta hover:text-terracotta-hover transition group/link focus-visible:ring-1 focus-visible:ring-terracotta rounded"
         >
           <span>View Studio & Works ({artisan.worksCount || 12} pieces)</span>

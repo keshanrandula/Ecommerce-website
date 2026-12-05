@@ -34,10 +34,11 @@ export const CartProvider = ({ children }) => {
    * @param {number} quantity - Number of units to add (default: 1)
    */
   const addToCart = (product, quantity = 1) => {
-    if (!product || !product.id) return;
+    const productId = product?._id || product?.id;
+    if (!product || !productId) return;
 
     setCart((prevCart) => {
-      const existingIndex = prevCart.findIndex((item) => item.id === product.id);
+      const existingIndex = prevCart.findIndex((item) => item.id === productId);
 
       if (existingIndex > -1) {
         // Product exists: update quantity
@@ -52,7 +53,8 @@ export const CartProvider = ({ children }) => {
       return [
         ...prevCart,
         {
-          id: product.id,
+          id: productId,
+          _id: productId,
           name: product.name,
           price: product.price,
           image: product.image,

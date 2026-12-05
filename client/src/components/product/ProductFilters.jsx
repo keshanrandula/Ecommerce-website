@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Filter, RotateCcw, Check, Star } from 'lucide-react';
-import categories from '../../data/categories';
+import productService from '../../services/productService';
 
 /**
  * ProductFilters Component
@@ -26,6 +26,21 @@ export default function ProductFilters({
   onToggleInStockOnly,
   onReset,
 }) {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    productService
+      .getCategories()
+      .then((data) => {
+        if (active && Array.isArray(data)) setCategories(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const regions = [
     { id: 'all', label: 'All Regions' },
     { id: 'Central', label: 'Central Province (Kandy & Dumbara)' },

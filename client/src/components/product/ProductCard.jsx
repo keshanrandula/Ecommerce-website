@@ -75,12 +75,12 @@ export default function ProductCard({ product }) {
             <div className="flex items-center">
               <Star className="w-3.5 h-3.5 fill-gold text-gold" aria-hidden="true" />
             </div>
-            <span className="font-bold text-[11px] text-brandText">{product.rating.toFixed(1)}</span>
-            <span className="text-[10px] text-brandText-muted">({product.numReviews})</span>
+            <span className="font-bold text-[11px] text-brandText">{Number(product.rating || 5).toFixed(1)}</span>
+            <span className="text-[10px] text-brandText-muted">({product.numReviews ?? 0})</span>
           </div>
 
           {/* Product Title */}
-          <Link to={`/product/${product.id}`} className="block focus-visible:ring-1 focus-visible:ring-terracotta rounded">
+          <Link to={`/product/${product._id || product.id}`} className="block focus-visible:ring-1 focus-visible:ring-terracotta rounded">
             <h3 className="font-serif font-bold text-brandText text-sm sm:text-base hover:text-terracotta transition line-clamp-1">
               {product.name}
             </h3>

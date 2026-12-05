@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import products from '../data/products';
-import artisans from '../data/artisans';
+import productService from '../services/productService';
+import artisanService from '../services/artisanService';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import ProductCard from '../components/product/ProductCard';
@@ -26,28 +26,89 @@ export default function ProductDetails() {
   const { addToCart } = useCart();
   const { format } = useCurrency();
 
-  // Find active product from mock data (fallback to first if not found)
-  const product = products.find((p) => p.id === id) || products[0];
-
-  // Find associated artisan
-  const artisan =
-    artisans.find((a) => a.id === product.artisanId) ||
-    artisans.find((a) => a.name === product.artisanName) ||
-    artisans[0];
+  const [product, setProduct] = useState(null);
+  const [artisan, setArtisan] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // Gallery state
-  const [activeImage, setActiveImage] = useState(product.image);
+  const [activeImage, setActiveImage] = useState('');
   const [selectedQty, setSelectedQty] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [addedToast, setAddedToast] = useState(false);
 
-  // Update active image when product changes
-  React.useEffect(() => {
-    setActiveImage(product.image);
-    setSelectedQty(1);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [product]);
+
+    Promise.all([productService.getById(id), productService.getAll()])
+      .then(async ([fetchedProduct, allList]) => {
+        if (!active) return;
+        const list = Array.isArray(allList) ? allList : allList?.products || [];
+        const resolvedProduct = fetchedProduct || list[0] || null;
+        setProduct(resolvedProduct);
+        setActiveImage(resolvedProduct?.image || '');
+        setSelectedQty(1);
+
+        if (resolvedProduct) {
+          const pid = resolvedProduct._id || resolvedProduct.id;
+          const rel = list
+            .filter(
+              (p) =>
+                (p._id || p.id) !== pid &&
+                (p.category === resolvedProduct.category ||
+                  p.artisanName === resolvedProduct.artisanName)
+            )
+            .slice(0, 4);
+          setRelatedProducts(rel);
+
+          if (resolvedProduct.artisan && typeof resolvedProduct.artisan === 'object') {
+            setArtisan(resolvedProduct.artisan);
+          } else {
+            const artId = resolvedProduct.artisan || resolvedProduct.artisanId;
+            const art = artId ? await artisanService.getById(artId) : null;
+            if (active) setArtisan(art);
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="h-96 rounded-3xl bg-cream-dark/60 animate-pulse" />
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="py-20 text-center space-y-4">
+        <h1 className="text-2xl font-serif font-bold text-green">Craft Not Found</h1>
+        <Link to="/shop" className="text-xs font-bold text-terracotta hover:underline">
+          Return to Shop
+        </Link>
+      </div>
+    );
+  }
+
+  const resolvedArtisan = artisan || {
+    name: product.artisanName,
+    brandName: product.brandName || product.artisanName,
+    location: product.location || 'Sri Lanka',
+    region: product.location || 'Sri Lanka',
+    story: 'Crafted in small batches by a verified Sri Lankan village studio.',
+  };
 
   const handleAddToCart = () => {
     addToCart(product, selectedQty);
@@ -55,11 +116,6 @@ export default function ProductDetails() {
     toast.success(`Added ${selectedQty} × "${product.name}" to basket!`);
     setTimeout(() => setAddedToast(false), 2000);
   };
-
-  // Related products from same category or artisan
-  const relatedProducts = products
-    .filter((p) => p.id !== product.id && (p.category === product.category || p.artisanId === product.artisanId))
-    .slice(0, 4);
 
   return (
     <div className="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -308,7 +364,7 @@ export default function ProductDetails() {
                 The Heritage Behind the Craft
               </h3>
               <p className="text-xs text-brandText-muted leading-relaxed">
-                {artisan.story}
+                {resolvedArtisan.story}
               </p>
             </div>
           </div>
@@ -326,7 +382,7 @@ export default function ProductDetails() {
 
             <div className="flex items-start gap-4 py-2 border-b border-cream">
               <span className="font-bold text-brandText-muted min-w-32">Artisan Workshop:</span>
-              <span className="font-semibold text-brandText">{artisan.brandName} ({artisan.region})</span>
+              <span className="font-semibold text-brandText">{resolvedArtisan.brandName} ({resolvedArtisan.region || resolvedArtisan.location})</span>
             </div>
 
             <div className="flex items-start gap-4 py-2 border-b border-cream">
@@ -351,7 +407,7 @@ export default function ProductDetails() {
 
         {/* Tab 3: Customer Reviews */}
         {activeTab === 'reviews' && (
-          <ReviewList productId={product.id} />
+          <ReviewList productId={product._id || product.id} />
         )}
       </section>
 
@@ -369,7 +425,7 @@ export default function ProductDetails() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {relatedProducts.map((relProduct) => (
-              <ProductCard key={relProduct.id} product={relProduct} />
+              <ProductCard key={relProduct._id || relProduct.id} product={relProduct} />
             ))}
           </div>
         </section>

@@ -1,12 +1,33 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import ArtisanCard from '../../components/common/ArtisanCard';
-import artisans from '../../data/artisans';
+import artisanService from '../../services/artisanService';
 
 /**
  * MeetTheMakers Component
- * Showcases the 4 living master artisans carrying forward ancestral traditions.
+ * Fetches verified master artisans from the database and showcases them.
  */
 export default function MeetTheMakers() {
+  const [artisans, setArtisans] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    artisanService
+      .getAll()
+      .then((data) => {
+        if (active && Array.isArray(data)) {
+          setArtisans(data);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section id="meet-the-makers" className="py-20 bg-cream border-b border-cream-dark" aria-labelledby="makers-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -23,12 +44,20 @@ export default function MeetTheMakers() {
           </p>
         </div>
 
-        {/* 4 Artisan Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {artisans.map((artisan) => (
-            <ArtisanCard key={artisan.id} artisan={artisan} />
-          ))}
-        </div>
+        {/* Artisan Cards Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="h-96 rounded-3xl bg-cream-dark/60 animate-pulse" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {artisans.slice(0, 4).map((artisan) => (
+              <ArtisanCard key={artisan._id || artisan.id} artisan={artisan} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/product/ProductCard';
 import ProductFilters from '../components/product/ProductFilters';
-import products from '../data/products';
+import productService from '../services/productService';
 import { Search, SlidersHorizontal, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const ITEMS_PER_PAGE = 6;
@@ -17,6 +17,26 @@ export default function Shop() {
   // Extract initial parameters from URL
   const initialCategory = searchParams.get('category') || 'All';
   const initialSearch = searchParams.get('search') || '';
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    productService
+      .getAll()
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data?.products || [];
+        if (active) setProducts(list);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Filter States
   const [category, setCategory] = useState(initialCategory);
@@ -80,12 +100,12 @@ export default function Shop() {
         if (sortBy === 'new') return (b.tab === 'new' ? 1 : 0) - (a.tab === 'new' ? 1 : 0);
         return 0; // featured default
       });
-  }, [category, search, maxPrice, selectedRegion, minRating, inStockOnly, sortBy]);
+  }, [products, category, search, maxPrice, selectedRegion, minRating, inStockOnly, sortBy]);
 
   // Reset pagination to page 1 whenever filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [category, search, maxPrice, selectedRegion, minRating, inStockOnly, sortBy]);
+  }, [products, category, search, maxPrice, selectedRegion, minRating, inStockOnly, sortBy]);
 
   // Pagination slicing
   const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE) || 1;
@@ -292,11 +312,17 @@ export default function Shop() {
 
         {/* Products Grid & Pagination Area */}
         <div className="lg:col-span-3 space-y-8">
-          {paginatedProducts.length > 0 ? (
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="h-80 rounded-2xl bg-cream-dark/60 animate-pulse" />
+              ))}
+            </div>
+          ) : paginatedProducts.length > 0 ? (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {paginatedProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <ProductCard key={product._id || product.id} product={product} />
                 ))}
               </div>
 
