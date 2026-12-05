@@ -1,10 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { ShoppingBag, Search, User, Menu, X, Globe, Sparkles, Heart, LogOut } from 'lucide-react';
+import {
+  ShoppingBag,
+  Search,
+  User,
+  Menu,
+  X,
+  Globe,
+  Sparkles,
+  Heart,
+  LogOut,
+  ChevronDown,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useCurrency } from '../../context/CurrencyContext';
+import productService from '../../services/productService';
 
 /**
  * Navbar Component
@@ -24,7 +36,24 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [shopDropdownOpen, setShopDropdownOpen] = useState(false);
+  const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    productService
+      .getCategories()
+      .then((data) => {
+        if (active && Array.isArray(data)) {
+          setCategories(data);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -106,19 +135,51 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-[11px] xl:text-xs font-bold uppercase tracking-wider text-brandText whitespace-nowrap" aria-label="Primary Navigation">
+        <nav className="hidden lg:flex items-center gap-6 text-xs font-bold uppercase tracking-wider text-brandText whitespace-nowrap" aria-label="Primary Navigation">
           <Link to="/" className="hover:text-terracotta transition focus-visible:text-terracotta">
             Home
           </Link>
-          <Link to="/shop" className="hover:text-terracotta transition focus-visible:text-terracotta">
-            Shop Crafts
-          </Link>
-          <Link to="/shop?category=Dumbara Weaving" className="hover:text-terracotta transition focus-visible:text-terracotta">
-            Heritage Looms
-          </Link>
-          <Link to="/shop?category=Ceylon Tea" className="hover:text-terracotta transition focus-visible:text-terracotta">
-            Tea & Spices
-          </Link>
+
+          {/* Shop with Category Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setShopDropdownOpen(true)}
+            onMouseLeave={() => setShopDropdownOpen(false)}
+          >
+            <Link
+              to="/shop"
+              onClick={() => setShopDropdownOpen(false)}
+              className="inline-flex items-center gap-1 hover:text-terracotta transition focus-visible:text-terracotta py-2"
+            >
+              <span>Shop</span>
+              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+
+            {shopDropdownOpen && (
+              <div className="absolute left-0 top-full pt-1 w-56 z-50">
+                <div className="bg-white rounded-2xl shadow-xl border border-cream-dark py-2 normal-case tracking-normal">
+                  <Link
+                    to="/shop"
+                    onClick={() => setShopDropdownOpen(false)}
+                    className="block px-4 py-2 text-xs font-bold text-green hover:bg-cream hover:text-terracotta border-b border-cream"
+                  >
+                    All Crafts
+                  </Link>
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat._id || cat.id || cat.name}
+                      to={`/shop?category=${encodeURIComponent(cat.name)}`}
+                      onClick={() => setShopDropdownOpen(false)}
+                      className="block px-4 py-2 text-xs font-semibold text-brandText hover:bg-cream hover:text-terracotta transition"
+                    >
+                      {cat.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           <Link to="/artisan/art-rohini" className="hover:text-terracotta transition focus-visible:text-terracotta">
             Artisans
           </Link>
@@ -281,15 +342,25 @@ export default function Navbar() {
             <Link to="/" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
               Home
             </Link>
-            <Link to="/shop" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
-              Shop Crafts
-            </Link>
-            <Link to="/shop?category=Dumbara Weaving" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
-              Heritage Looms
-            </Link>
-            <Link to="/shop?category=Ceylon Tea" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
-              Tea & Spices
-            </Link>
+            <div className="space-y-1">
+              <Link to="/shop" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-terracotta">
+                Shop (All Crafts)
+              </Link>
+              {categories.length > 0 && (
+                <div className="pl-3 border-l-2 border-cream-dark space-y-1 normal-case tracking-normal">
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat._id || cat.id || cat.name}
+                      to={`/shop?category=${encodeURIComponent(cat.name)}`}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block py-1 text-xs font-semibold text-brandText-muted hover:text-terracotta"
+                    >
+                      {cat.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
             <Link to="/artisan/art-rohini" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
               Master Artisans
             </Link>
