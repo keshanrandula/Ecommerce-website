@@ -11,7 +11,7 @@ export const authService = {
    */
   login: async (email, password) => {
     try {
-      const response = await api.post('/auth/login', { email, password });
+      const response = await api.post('/auth/login', { email, password }, { timeout: 20000 });
       if (response.data.token) {
         localStorage.setItem('lankacraft_token', response.data.token);
       }
@@ -20,24 +20,7 @@ export const authService = {
       if (err.response) {
         throw new Error(err.response.data?.message || 'Invalid email or password');
       }
-      // Fallback only when backend is unreachable
-      const lower = email.toLowerCase();
-      const role = lower.includes('admin')
-        ? 'admin'
-        : lower.includes('artisan') || lower.includes('maker') || lower === 'rohini@lankacraft.lk'
-        ? 'artisan'
-        : 'customer';
-
-      const mockData = {
-        _id: `user-${Date.now()}`,
-        name: email.split('@')[0],
-        email,
-        role,
-        token: `mock-jwt-token-${Date.now()}`,
-      };
-
-      localStorage.setItem('lankacraft_token', mockData.token);
-      return mockData;
+      throw new Error('Unable to connect to the server. Please ensure the backend server is running.');
     }
   },
 
@@ -47,7 +30,7 @@ export const authService = {
    */
   register: async (userData) => {
     try {
-      const response = await api.post('/auth/register', userData);
+      const response = await api.post('/auth/register', userData, { timeout: 20000 });
       if (response.data.token) {
         localStorage.setItem('lankacraft_token', response.data.token);
       }
@@ -56,13 +39,7 @@ export const authService = {
       if (err.response) {
         throw new Error(err.response.data?.message || 'Registration failed');
       }
-      const mockData = {
-        ...userData,
-        _id: `user-${Date.now()}`,
-        token: `mock-jwt-token-${Date.now()}`,
-      };
-      localStorage.setItem('lankacraft_token', mockData.token);
-      return mockData;
+      throw new Error('Unable to connect to the server. Please ensure the backend server is running.');
     }
   },
 

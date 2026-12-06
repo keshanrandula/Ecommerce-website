@@ -11,7 +11,15 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
       const savedUser = localStorage.getItem('lankacraft_user');
-      return savedUser ? JSON.parse(savedUser) : null;
+      if (!savedUser) return null;
+      const parsed = JSON.parse(savedUser);
+      const token = parsed?.token || localStorage.getItem('lankacraft_token') || '';
+      if (!token || token.startsWith('demo-') || token.startsWith('mock-')) {
+        localStorage.removeItem('lankacraft_user');
+        localStorage.removeItem('lankacraft_token');
+        return null;
+      }
+      return parsed;
     } catch {
       return null;
     }

@@ -48,6 +48,7 @@ describe('ProtectedRoute Role Guards', () => {
       _id: 'u1',
       name: 'Kasun',
       role: 'customer',
+      token: 'test-jwt-token',
     });
     expect(screen.getByText('Home Page')).toBeInTheDocument();
   });
@@ -57,6 +58,7 @@ describe('ProtectedRoute Role Guards', () => {
       _id: 'a1',
       name: 'Anula',
       role: 'admin',
+      token: 'test-jwt-token',
     });
     expect(screen.getByText('Admin Console')).toBeInTheDocument();
   });

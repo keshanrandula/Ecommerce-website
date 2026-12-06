@@ -87,7 +87,8 @@ export const productService = {
     try {
       const isFormData = productData instanceof FormData;
       const response = await api.post('/products', productData, {
-        headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
+        headers: isFormData ? { 'Content-Type': undefined } : undefined,
+        timeout: 30000,
       });
       return response.data;
     } catch (err) {
@@ -112,7 +113,8 @@ export const productService = {
     try {
       const isFormData = productData instanceof FormData;
       const response = await api.put(`/products/${id}`, productData, {
-        headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
+        headers: isFormData ? { 'Content-Type': undefined } : undefined,
+        timeout: 30000,
       });
       return response.data;
     } catch (err) {
