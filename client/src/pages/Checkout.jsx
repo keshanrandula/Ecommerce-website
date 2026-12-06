@@ -205,12 +205,20 @@ export default function Checkout() {
               <p className="font-bold uppercase tracking-wider text-[10px] text-brandText-light mb-2">
                 Handcrafted Pieces
               </p>
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {placedOrderDetails.items.map((it) => (
-                  <div key={it.id} className="flex items-center justify-between">
-                    <span className="text-brandText">
-                      {it.name} <span className="text-brandText-muted">× {it.quantity}</span>
-                    </span>
+                  <div key={it.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-brandText">
+                        {it.name} <span className="text-brandText-muted">× {it.quantity}</span>
+                      </span>
+                      <Link
+                        to={`/certificate/${it.id}?order=${encodeURIComponent(placedOrderDetails.orderNumber)}`}
+                        className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green/10 text-green hover:bg-green hover:text-white transition"
+                      >
+                        QR Certificate
+                      </Link>
+                    </div>
                     <span className="font-semibold text-brandText font-serif">
                       {format(it.price * it.quantity)}
                     </span>

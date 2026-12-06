@@ -23,6 +23,7 @@ import ArtisanProfile from './pages/ArtisanProfile';
 import AboutUs from './pages/AboutUs';
 import ContactUs from './pages/ContactUs';
 import CraftMapPage from './pages/CraftMapPage';
+import CertificatePage from './pages/CertificatePage';
 
 // Artisan Studio Pages
 import ArtisanDashboard from './pages/artisan/Dashboard';
@@ -85,6 +86,7 @@ export default function App() {
                 <Route path="/about" element={<AboutUs />} />
                 <Route path="/contact" element={<ContactUs />} />
                 <Route path="/craft-map" element={<CraftMapPage />} />
+                <Route path="/certificate/:id" element={<CertificatePage />} />
 
                 {/* Protected Checkout Route */}
                 <Route element={<ProtectedRoute allowedRoles={['customer', 'artisan', 'admin']} />}>

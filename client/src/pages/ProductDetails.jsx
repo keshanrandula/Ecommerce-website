@@ -8,7 +8,8 @@ import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import ProductCard from '../components/product/ProductCard';
 import ReviewList from '../components/product/ReviewList';
-import { Star, Truck, ShieldCheck, Heart, ArrowLeft, Check, Sparkles } from 'lucide-react';
+import HeritageCertificate from '../components/common/HeritageCertificate';
+import { Star, Truck, ShieldCheck, Heart, ArrowLeft, Check, Sparkles, Award, X } from 'lucide-react';
 
 /**
  * ProductDetails Component
@@ -38,6 +39,7 @@ export default function ProductDetails() {
   const [activeTab, setActiveTab] = useState('description');
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [addedToast, setAddedToast] = useState(false);
+  const [showCertificate, setShowCertificate] = useState(false);
 
   useSeo(
     product?.name || 'Handcrafted Piece',
@@ -334,9 +336,43 @@ export default function ProductDetails() {
                 <span>85%+ proceeds directly to artisan family</span>
               </div>
             </div>
+
+            {/* Digital Provenance & QR Certificate Trigger */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setShowCertificate(true)}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-cream hover:bg-cream-dark border border-gold/40 text-xs font-bold text-green transition"
+              >
+                <Award className="w-4 h-4 text-terracotta" aria-hidden="true" />
+                <span>View Heritage Certificate &amp; QR</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Heritage Certificate Modal */}
+      {showCertificate && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Heritage Authenticity Certificate"
+        >
+          <div className="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-7 relative shadow-2xl my-8">
+            <button
+              type="button"
+              onClick={() => setShowCertificate(false)}
+              className="absolute top-4 right-4 p-2 rounded-full bg-cream hover:bg-cream-dark text-brandText print:hidden"
+              aria-label="Close certificate"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <HeritageCertificate product={product} artisan={resolvedArtisan} />
+          </div>
+        </div>
+      )}
 
       {/* Tabs Section: Description / Materials / Reviews */}
       <section className="mt-12 bg-white rounded-3xl p-6 md:p-10 border border-cream-dark shadow-sm" aria-labelledby="product-tabs-heading">
