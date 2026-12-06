@@ -8,6 +8,13 @@ import { Search, SlidersHorizontal, X, ChevronLeft, ChevronRight } from 'lucide-
 
 const ITEMS_PER_PAGE = 6;
 
+const REGION_KEYWORDS = {
+  Central: ['central', 'kandy', 'dumbara', 'pilimathalawa', 'matale'],
+  Southern: ['southern', 'galle', 'ambalangoda', 'matara'],
+  Western: ['western', 'kelaniya', 'colombo', 'kalutara'],
+  'Nuwara Eliya': ['nuwara eliya', 'uva', 'high altitude'],
+};
+
 /**
  * Shop Page Component
  * Main catalog exploration view featuring multi-faceted filtering, search, sorting, and pagination.
@@ -39,6 +46,13 @@ export default function Shop() {
     };
   }, []);
 
+  // Dynamic price ceiling based on loaded products
+  const priceCeiling = useMemo(() => {
+    if (products.length === 0) return 30000;
+    const highest = Math.max(...products.map((p) => Number(p.price) || 0), 30000);
+    return Math.ceil(highest / 5000) * 5000;
+  }, [products]);
+
   // Filter States
   const [category, setCategory] = useState(initialCategory);
   useSeo(
@@ -53,6 +67,11 @@ export default function Shop() {
   const [sortBy, setSortBy] = useState('featured');
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  // Expand maxPrice automatically when products load with higher prices
+  useEffect(() => {
+    setMaxPrice((prev) => (prev === 30000 || prev > priceCeiling ? priceCeiling : prev));
+  }, [priceCeiling]);
 
   // Sync state if URL query param changes
   useEffect(() => {
@@ -83,11 +102,11 @@ export default function Shop() {
         // Price Range (LKR)
         if (p.price > maxPrice) return false;
 
-        // Island Region filter
+        // Island Region filter (matches province or craft hub city keywords)
         if (selectedRegion !== 'all') {
           const loc = (p.location || '').toLowerCase();
-          const reg = selectedRegion.toLowerCase();
-          if (!loc.includes(reg)) return false;
+          const keywords = REGION_KEYWORDS[selectedRegion] || [selectedRegion.toLowerCase()];
+          if (!keywords.some((kw) => loc.includes(kw))) return false;
         }
 
         // Rating
@@ -123,7 +142,7 @@ export default function Shop() {
   const handleResetFilters = () => {
     setCategory('All');
     setSearch('');
-    setMaxPrice(30000);
+    setMaxPrice(priceCeiling);
     setSelectedRegion('all');
     setMinRating(0);
     setInStockOnly(false);
@@ -135,7 +154,7 @@ export default function Shop() {
   const hasActiveFilters =
     category !== 'All' ||
     search !== '' ||
-    maxPrice < 30000 ||
+    maxPrice < priceCeiling ||
     selectedRegion !== 'all' ||
     minRating > 0 ||
     inStockOnly;
@@ -260,6 +279,7 @@ export default function Shop() {
               else setSearchParams({});
             }}
             maxPrice={maxPrice}
+            priceCeiling={priceCeiling}
             onChangeMaxPrice={setMaxPrice}
             selectedRegion={selectedRegion}
             onSelectRegion={setSelectedRegion}

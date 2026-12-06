@@ -17,6 +17,7 @@ export default function ProductFilters({
   selectedCategory,
   onSelectCategory,
   maxPrice,
+  priceCeiling = 30000,
   onChangeMaxPrice,
   selectedRegion,
   onSelectRegion,
@@ -100,7 +101,7 @@ export default function ProductFilters({
               >
                 <span>{c.name}</span>
                 <span className={`text-[10px] ${isSelected ? 'text-gold' : 'text-brandText-light'}`}>
-                  ({c.count})
+                  ({c.count ?? 0})
                 </span>
               </button>
             );
@@ -122,7 +123,7 @@ export default function ProductFilters({
           id="price-range"
           type="range"
           min="2000"
-          max="30000"
+          max={priceCeiling}
           step="1000"
           value={maxPrice}
           onChange={(e) => onChangeMaxPrice(Number(e.target.value))}
@@ -131,7 +132,7 @@ export default function ProductFilters({
         />
         <div className="flex justify-between text-[10px] text-brandText-light">
           <span>LKR 2,000</span>
-          <span>LKR 30,000</span>
+          <span>LKR {priceCeiling.toLocaleString('en-LK')}</span>
         </div>
       </div>
 

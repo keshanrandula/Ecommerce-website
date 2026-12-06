@@ -230,6 +230,19 @@ export const deleteProduct = asyncHandler(async (req, res) => {
  * @access  Public
  */
 export const getCategories = asyncHandler(async (req, res) => {
-  const categories = await Category.find({ isActive: true }).sort('name');
-  res.json(categories);
+  const [categories, counts] = await Promise.all([
+    Category.find({ isActive: true }).sort('name').lean(),
+    Product.aggregate([
+      { $match: { moderationStatus: { $ne: 'Flagged' } } },
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const countMap = new Map(counts.map((c) => [c._id, c.count]));
+  const enriched = categories.map((cat) => ({
+    ...cat,
+    count: countMap.get(cat.name) || 0,
+  }));
+
+  res.json(enriched);
 });
