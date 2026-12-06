@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { ShoppingBag, Heart, Star } from 'lucide-react';
+import { ShoppingBag, Heart, Star, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useCurrency } from '../../context/CurrencyContext';
 
@@ -33,7 +33,7 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <article className="group bg-white rounded-2xl border border-cream-dark overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative">
+    <article className="group bg-white rounded-2xl border border-cream-dark overflow-hidden hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between relative">
       <div>
         {/* Photo Container */}
         <div className="relative aspect-[4/3] bg-cream overflow-hidden">
@@ -106,14 +106,18 @@ export default function ProductCard({ product }) {
 
         <button
           onClick={handleAddToCart}
-          className={`h-9 px-3.5 rounded-full flex items-center gap-1.5 text-xs font-bold transition shadow-sm active:scale-95 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-terracotta ${
+          className={`h-9 px-3.5 rounded-full flex items-center gap-1.5 text-xs font-bold transition-all duration-200 shadow-sm hover:-translate-y-0.5 active:scale-95 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-terracotta ${
             isAddedToast
-              ? 'bg-green text-gold'
+              ? 'bg-green text-gold scale-105'
               : 'bg-terracotta hover:bg-terracotta-hover text-white'
           }`}
           aria-label={`Add ${product.name} to cart`}
         >
-          <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+          {isAddedToast ? (
+            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+          ) : (
+            <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+          )}
           <span>{isAddedToast ? 'Added!' : 'Add'}</span>
         </button>
       </div>

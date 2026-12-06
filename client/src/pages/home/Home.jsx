@@ -1,5 +1,6 @@
 import React from 'react';
 import useSeo from '../../hooks/useSeo';
+import RevealSection from '../../components/common/RevealSection';
 import Hero from './Hero';
 import CategoryGrid from './CategoryGrid';
 import FeaturedProducts from './FeaturedProducts';
@@ -23,15 +24,15 @@ export default function Home() {
   return (
     <div className="bg-cream text-brandText selection:bg-terracotta selection:text-white">
       <Hero />
-      <CategoryGrid />
-      <FeaturedProducts />
-      <MeetTheMakers />
-      <SriLankaCraftMap />
-      <Features />
-      <HowItWorks />
-      <Testimonials />
-      <SellerCTA />
-      <Newsletter />
+      <RevealSection><CategoryGrid /></RevealSection>
+      <RevealSection><FeaturedProducts /></RevealSection>
+      <RevealSection><MeetTheMakers /></RevealSection>
+      <RevealSection><SriLankaCraftMap /></RevealSection>
+      <RevealSection><Features /></RevealSection>
+      <RevealSection><HowItWorks /></RevealSection>
+      <RevealSection><Testimonials /></RevealSection>
+      <RevealSection><SellerCTA /></RevealSection>
+      <RevealSection><Newsletter /></RevealSection>
     </div>
   );
 }

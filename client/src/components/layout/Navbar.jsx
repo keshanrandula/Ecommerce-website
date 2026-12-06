@@ -222,13 +222,16 @@ export default function Navbar() {
           {/* Cart Icon with Counter */}
           <Link
             to="/cart"
-            className="relative p-2 text-brandText hover:text-terracotta transition rounded-full hover:bg-cream-card focus-visible:ring-2 focus-visible:ring-terracotta"
+            className="group relative p-2 text-brandText hover:text-terracotta transition rounded-full hover:bg-cream-card active:scale-95 focus-visible:ring-2 focus-visible:ring-terracotta"
             title="Shopping Cart"
             aria-label={`Shopping cart with ${cartCount} items`}
           >
-            <ShoppingBag className="w-5 h-5" aria-hidden="true" />
+            <ShoppingBag className="w-5 h-5 transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true" />
             {cartCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 bg-terracotta text-white font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
+              <span
+                key={cartCount}
+                className="absolute -top-0.5 -right-0.5 bg-terracotta text-white font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center shadow-sm animate-cart-pop"
+              >
                 {cartCount}
               </span>
             )}

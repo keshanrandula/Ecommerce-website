@@ -40,34 +40,34 @@ export default function Hero() {
             {/* Left Column: Copy & CTAs */}
             <div className="lg:col-span-7 space-y-6">
               {/* Tag Badge */}
-              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-widest uppercase text-gold">
+              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full text-[11px] font-bold tracking-widest uppercase text-gold animate-fade-in-up">
                 <span>Handmade Direct From Sri Lanka</span>
               </div>
 
               {/* Headline */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-black tracking-tight leading-[1.1] text-white">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-black tracking-tight leading-[1.1] text-white animate-fade-in-up animate-delay-100">
                 Handmade in Sri Lanka. <br />
                 <span className="italic font-normal text-cream">Delivered to your door.</span>
               </h1>
 
               {/* Subtext */}
-              <p className="text-sm sm:text-base text-cream/85 max-w-xl leading-relaxed font-sans font-normal">
+              <p className="text-sm sm:text-base text-cream/85 max-w-xl leading-relaxed font-sans font-normal animate-fade-in-up animate-delay-200">
                 Discover rare vintage crafts, single-estate Ceylon teas, handwoven Dumbara textiles, and ancestral brass carvings directly from village masters and cooperative guilds across the island.
               </p>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-4 pt-2 animate-fade-in-up animate-delay-300">
                 <Link
                   to="/shop"
-                  className="inline-flex items-center gap-2.5 bg-terracotta hover:bg-terracotta-hover text-white font-bold text-xs uppercase tracking-wider px-7 py-4 rounded-xl shadow-lg shadow-terracotta/30 transition transform active:scale-95 focus-visible:ring-2 focus-visible:ring-white"
+                  className="group inline-flex items-center gap-2.5 bg-terracotta hover:bg-terracotta-hover text-white font-bold text-xs uppercase tracking-wider px-7 py-4 rounded-xl shadow-lg shadow-terracotta/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span>Shop Now</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
 
                 <a
                   href="#meet-the-makers"
-                  className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider px-7 py-4 rounded-xl border border-white/25 backdrop-blur-sm transition focus-visible:ring-2 focus-visible:ring-white"
+                  className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider px-7 py-4 rounded-xl border border-white/25 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-95 focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span>Meet the Artisans</span>
                 </a>
@@ -75,8 +75,8 @@ export default function Hero() {
             </div>
 
             {/* Right Column: Vivid Craft Showcase Visual */}
-            <div className="lg:col-span-5">
-              <div className="relative rounded-3xl overflow-hidden border-2 border-gold/30 shadow-2xl bg-green-dark aspect-[4/3] lg:aspect-[5/4] group">
+            <div className="lg:col-span-5 animate-fade-in-up animate-delay-200">
+              <div className="relative rounded-3xl overflow-hidden border-2 border-gold/30 shadow-2xl bg-green-dark aspect-[4/3] lg:aspect-[5/4] group animate-float-slow">
                 <img
                   src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1200&q=85"
                   alt="Sri Lankan master artisan crafting terracotta pottery in a traditional workshop"
