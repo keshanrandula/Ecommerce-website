@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
+import orderService from '../services/orderService';
 import {
   validateEmail,
   validateRequired,
@@ -112,19 +113,43 @@ export default function Checkout() {
     }
   };
 
-  // Final Order Placement
-  const handlePlaceOrder = () => {
+  // Final Order Placement -> saves real order to MongoDB via POST /api/orders
+  const handlePlaceOrder = async () => {
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const generatedOrderNo = `LK-${Math.floor(100000 + Math.random() * 900000)}`;
+    try {
+      const createdOrder = await orderService.createOrder({
+        orderItems: cart.map((it) => ({
+          product: it._id || it.id,
+          name: it.name,
+          qty: it.quantity,
+          price: it.price,
+          image: it.image,
+        })),
+        shippingAddress: {
+          fullName: shippingData.fullName,
+          email: shippingData.email,
+          phone: shippingData.phone,
+          street: shippingData.streetAddress,
+          city: shippingData.city,
+          postalCode: shippingData.postalCode,
+          country: shippingData.country,
+          notes: shippingData.notes,
+        },
+        paymentMethod: paymentData.method,
+      });
+
+      const orderNo =
+        createdOrder?.orderNumber ||
+        createdOrder?._id ||
+        `LK-${Math.floor(100000 + Math.random() * 900000)}`;
 
       setPlacedOrderDetails({
-        orderNumber: generatedOrderNo,
+        orderNumber: orderNo,
         items: [...cart],
         shipping: { ...shippingData },
         paymentMethod: paymentData.method,
-        totalLKR: grandTotalLKR,
+        totalLKR: createdOrder?.totalPrice ?? grandTotalLKR,
         date: new Date().toLocaleDateString('en-LK', {
           year: 'numeric',
           month: 'long',
@@ -133,11 +158,14 @@ export default function Checkout() {
       });
 
       clearCart();
-      setIsSubmitting(false);
       setOrderConfirmed(true);
-      toast.success(`Ayubowan! Order ${generatedOrderNo} confirmed.`);
+      toast.success(`Ayubowan! Order ${orderNo} confirmed.`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1200);
+    } catch (err) {
+      toast.error(err.message || 'Could not place order. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Redirect to cart if empty and not confirmed

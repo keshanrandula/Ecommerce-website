@@ -102,17 +102,10 @@ export default function AdminLogin() {
       login(userData);
       toast.success(`Signed in as Admin (${userData.name})`);
       navigate(targetPath, { replace: true });
-    } catch {
-      const fallbackAdmin = {
-        _id: 'demo-admin-01',
-        name: 'Anula Perera',
-        email: 'admin@lankacraft.lk',
-        role: 'admin',
-        token: 'demo-admin-jwt-token',
-      };
-      login(fallbackAdmin);
-      toast.info('Signed in with offline demo Admin profile.');
-      navigate(targetPath, { replace: true });
+    } catch (err) {
+      const msg = err.message || 'Demo Admin sign in failed. Please ensure the backend server is running.';
+      setServerError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }

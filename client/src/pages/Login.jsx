@@ -125,30 +125,10 @@ export default function Login() {
       login({ ...userData, role: normalizedRole });
       toast.success(`Signed in as Demo ${normalizedRole.toUpperCase()} (${userData.name})`);
       redirectByRole(normalizedRole);
-    } catch {
-      const fallbackProfiles = {
-        customer: {
-          _id: 'demo-customer-01',
-          name: 'Kasun Jayasuriya',
-          email: 'collector@lankacraft.lk',
-          role: 'customer',
-          token: 'demo-customer-jwt-token',
-        },
-        artisan: {
-          _id: 'demo-artisan-01',
-          name: 'Rohini Jayawardena',
-          email: 'rohini@lankacraft.lk',
-          role: 'artisan',
-          token: 'demo-artisan-jwt-token',
-          studioName: 'Dumbara Heritage Looms',
-          craftDiscipline: 'Dumbara Geometric Weaving',
-          region: 'Dumbara Valley, Kandy',
-        },
-      };
-      const selectedProfile = fallbackProfiles[role] || fallbackProfiles.customer;
-      login(selectedProfile);
-      toast.info(`Signed in with offline demo ${selectedProfile.role} profile.`);
-      redirectByRole(selectedProfile.role);
+    } catch (err) {
+      const msg = err.message || 'Demo sign in failed. Please ensure the backend server is running.';
+      setServerError(msg);
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }

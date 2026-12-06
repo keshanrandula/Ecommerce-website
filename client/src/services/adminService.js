@@ -1,5 +1,4 @@
 import api, { withApiFallback } from './api';
-import { products as mockProducts } from '../data/products';
 
 /**
  * Platform Administration & Governance Service
@@ -29,7 +28,7 @@ export const adminService = {
   getAllProducts: () =>
     withApiFallback(
       () => api.get('/admin/products'),
-      () => mockProducts.map((p) => ({ ...p, moderationStatus: 'Approved' })),
+      () => [],
       'Failed to load catalogue products'
     ),
 
