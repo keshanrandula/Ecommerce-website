@@ -89,12 +89,16 @@ export default function ArtisanProfile() {
   return (
     <div>
       {/* Cover Banner */}
-      <div className="relative h-64 sm:h-80 bg-stone-900 overflow-hidden">
-        <img
-          src={artisan.coverImage || artisan.studioImage}
-          alt={artisan.brandName}
-          className="w-full h-full object-cover opacity-60"
-        />
+      <div className="relative h-64 sm:h-80 bg-green-dark overflow-hidden">
+        {artisan.coverImage || artisan.studioImage ? (
+          <img
+            src={artisan.coverImage || artisan.studioImage}
+            alt={artisan.brandName}
+            className="w-full h-full object-cover opacity-60"
+          />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-green-dark via-green to-emerald-900" />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
         <div className="absolute top-6 left-6 sm:left-12">
           <Link
@@ -111,11 +115,17 @@ export default function ArtisanProfile() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 relative z-10">
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <img
-              src={artisan.avatar}
-              alt={artisan.name}
-              className="w-24 h-24 rounded-3xl object-cover ring-4 ring-white shadow-lg"
-            />
+            {artisan.avatar ? (
+              <img
+                src={artisan.avatar}
+                alt={artisan.name}
+                className="w-24 h-24 rounded-3xl object-cover ring-4 ring-white shadow-lg"
+              />
+            ) : (
+              <div className="w-24 h-24 rounded-3xl bg-green text-gold flex items-center justify-center font-serif font-black text-3xl ring-4 ring-white shadow-lg">
+                {(artisan.name || 'A').charAt(0)}
+              </div>
+            )}
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-black text-gray-900">{artisan.brandName}</h1>
@@ -149,7 +159,7 @@ export default function ArtisanProfile() {
         <div className="mt-8 bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-sm space-y-4">
           <h2 className="text-base font-bold text-gray-900">Artisan Studio Story</h2>
           <p className="text-xs sm:text-sm text-gray-600 leading-relaxed max-w-3xl">
-            {artisan.story}
+            {artisan.story || artisan.bio || `${artisan.brandName} is a Sri Lankan craft studio specializing in ${artisan.craft} based in ${artisan.location}.`}
           </p>
         </div>
 

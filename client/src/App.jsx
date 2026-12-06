@@ -20,6 +20,7 @@ import Checkout from './pages/Checkout';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ArtisanProfile from './pages/ArtisanProfile';
+import ArtisansDirectory from './pages/ArtisansDirectory';
 import AboutUs from './pages/AboutUs';
 import ContactUs from './pages/ContactUs';
 import CraftMapPage from './pages/CraftMapPage';
@@ -82,6 +83,7 @@ export default function App() {
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/artisans" element={<ArtisansDirectory />} />
                 <Route path="/artisan/:id" element={<ArtisanProfile />} />
                 <Route path="/about" element={<AboutUs />} />
                 <Route path="/contact" element={<ContactUs />} />

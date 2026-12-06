@@ -236,9 +236,9 @@ export default function DashboardLayout({ role = 'artisan' }) {
 
             {/* Public Studio Profile Link */}
             <Link
-              to="/artisan/art-rohini"
+              to={user?.artisanProfileId ? `/artisan/${user.artisanProfileId}` : '/artisans'}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-brandText hover:text-terracotta px-3 py-1.5 rounded-xl border border-cream-dark hover:bg-cream transition"
-              title="View Public Profile"
+              title="View Public Studio Profile"
             >
               <Store className="w-3.5 h-3.5 text-terracotta" />
               <span className="hidden sm:inline">View Studio</span>

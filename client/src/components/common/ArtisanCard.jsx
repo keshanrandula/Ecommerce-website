@@ -20,12 +20,18 @@ export default function ArtisanCard({ artisan }) {
       <div>
         {/* Studio / Workshop Photography */}
         <div className="relative h-60 bg-green-dark overflow-hidden">
-          <img
-            src={artisan.studioImage || artisan.coverImage}
-            alt={`${artisan.name} working in their studio in ${artisan.region}`}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-          />
+          {artisan.studioImage || artisan.coverImage ? (
+            <img
+              src={artisan.studioImage || artisan.coverImage}
+              alt={`${artisan.name} working in their studio in ${artisan.region || artisan.location}`}
+              loading="lazy"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-green-dark via-green to-emerald-800 text-gold font-serif font-black text-4xl">
+              {(artisan.brandName || artisan.name || 'L').charAt(0)}
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
 
           {/* Craft Discipline Badge */}
@@ -60,7 +66,7 @@ export default function ArtisanCard({ artisan }) {
 
           {/* Short Story */}
           <p className="text-xs text-brandText-muted leading-relaxed font-sans line-clamp-3">
-            {artisan.story}
+            {artisan.story || artisan.bio || `Verified Sri Lankan artisan workshop specializing in ${artisan.craft}.`}
           </p>
 
           {/* Badges List */}

@@ -180,7 +180,7 @@ export default function Navbar() {
             )}
           </div>
 
-          <Link to="/artisan/art-rohini" className="hover:text-terracotta transition focus-visible:text-terracotta">
+          <Link to="/artisans" className="hover:text-terracotta transition focus-visible:text-terracotta">
             Artisans
           </Link>
           <Link to="/craft-map" className="hover:text-terracotta transition focus-visible:text-terracotta">
@@ -364,7 +364,7 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-            <Link to="/artisan/art-rohini" onClick={() => setMobileMenuOpen(false)} className="px-2 py-2 rounded-xl hover:bg-white hover:text-terracotta">
+            <Link to="/artisans" onClick={() => setMobileMenuOpen(false)} className="px-2 py-2 rounded-xl hover:bg-white hover:text-terracotta">
               Master Artisans
             </Link>
             <Link to="/craft-map" onClick={() => setMobileMenuOpen(false)} className="px-2 py-2 rounded-xl hover:bg-white hover:text-terracotta">
