@@ -9,7 +9,8 @@ import {
   Compass,
   MessageCircle,
 } from 'lucide-react';
-import craftRegions, { craftRegionMap } from '../../data/craftRegions';
+import defaultRegions from '../../data/craftRegions';
+import craftRegionService from '../../services/craftRegionService';
 import artisanService from '../../services/artisanService';
 import productService from '../../services/productService';
 import { useCurrency } from '../../context/CurrencyContext';
@@ -20,6 +21,7 @@ import { useCurrency } from '../../context/CurrencyContext';
  * live regional filtering for artisans & products, and direct AI Concierge integration.
  */
 export default function SriLankaCraftMap() {
+  const [regions, setRegions] = useState(defaultRegions);
   const [selectedRegionId, setSelectedRegionId] = useState('kandy');
   const [allProducts, setAllProducts] = useState([]);
   const [allArtisans, setAllArtisans] = useState([]);
@@ -27,9 +29,21 @@ export default function SriLankaCraftMap() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([productService.getAll(), artisanService.getAll()])
-      .then(([prodData, artData]) => {
+    Promise.all([
+      craftRegionService.getAll(),
+      productService.getAll(),
+      artisanService.getAll(),
+    ])
+      .then(([regionData, prodData, artData]) => {
         if (!active) return;
+        if (Array.isArray(regionData) && regionData.length > 0) {
+          setRegions(regionData);
+          setSelectedRegionId((prev) =>
+            regionData.some((r) => (r.id || r.slug) === prev)
+              ? prev
+              : regionData[0].id || regionData[0].slug
+          );
+        }
         const prodList = Array.isArray(prodData) ? prodData : prodData?.products || [];
         setAllProducts(prodList);
         if (Array.isArray(artData)) {
@@ -42,24 +56,27 @@ export default function SriLankaCraftMap() {
     };
   }, []);
 
-  const selectedRegion = craftRegionMap[selectedRegionId] || craftRegions[0];
+  const selectedRegion =
+    regions.find((r) => (r.id || r.slug) === selectedRegionId) || regions[0] || defaultRegions[0];
 
   const regionArtisans = useMemo(() => {
-    const idSet = new Set(selectedRegion.artisanIds);
+    const idSet = new Set(selectedRegion.artisanIds || []);
+    const keywords = selectedRegion.keywords || [];
     const matched = allArtisans.filter((a) => {
       if (idSet.has(a.id) || idSet.has(a._id)) return true;
       const text = `${a.location || ''} ${a.region || ''} ${a.craft || ''} ${a.brandName || ''}`.toLowerCase();
-      return selectedRegion.keywords.some((kw) => text.includes(kw));
+      return keywords.some((kw) => text.includes(kw));
     });
     return (matched.length > 0 ? matched : allArtisans).slice(0, 2);
   }, [allArtisans, selectedRegion]);
 
   const regionProducts = useMemo(() => {
+    const keywords = selectedRegion.keywords || [];
+    const catFilter = (selectedRegion.categoryFilter || '').toLowerCase();
     const matches = allProducts.filter((p) => {
-      const catMatch =
-        p.category?.toLowerCase() === selectedRegion.categoryFilter.toLowerCase();
+      const catMatch = catFilter && catFilter !== 'all' && p.category?.toLowerCase() === catFilter;
       const text = `${p.name || ''} ${p.location || ''} ${p.description || ''}`.toLowerCase();
-      const keywordMatch = selectedRegion.keywords.some((kw) => text.includes(kw));
+      const keywordMatch = keywords.some((kw) => text.includes(kw));
       return catMatch || keywordMatch;
     });
     return matches.slice(0, 3);
@@ -112,7 +129,7 @@ export default function SriLankaCraftMap() {
                 <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
                 Pearl of the Indian Ocean
               </span>
-              <span className="text-gold">{craftRegions.length} Craft Hubs</span>
+              <span className="text-gold">{regions.length} Craft Hubs</span>
             </div>
 
             {/* SVG Map Container */}
@@ -203,18 +220,19 @@ export default function SriLankaCraftMap() {
                 </g>
 
                 {/* Interactive Region Pins */}
-                {craftRegions.map((region) => {
-                  const isActive = region.id === selectedRegionId;
+                {regions.map((region) => {
+                  const rid = region.id || region.slug;
+                  const isActive = rid === (selectedRegion.id || selectedRegion.slug);
                   const shortLabel = region.name.split(' ')[0];
                   const labelRight = region.coords.x >= 160;
                   return (
                     <g
-                      key={region.id}
-                      onClick={() => setSelectedRegionId(region.id)}
+                      key={rid}
+                      onClick={() => setSelectedRegionId(rid)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          setSelectedRegionId(region.id);
+                          setSelectedRegionId(rid);
                         }
                       }}
                       tabIndex={0}
@@ -275,13 +293,14 @@ export default function SriLankaCraftMap() {
 
             {/* Quick Tap Region Pills */}
             <div className="w-full flex flex-wrap justify-center gap-1.5 pt-3 border-t border-white/10 relative z-10">
-              {craftRegions.map((region) => {
-                const isActive = region.id === selectedRegionId;
+              {regions.map((region) => {
+                const rid = region.id || region.slug;
+                const isActive = rid === (selectedRegion.id || selectedRegion.slug);
                 return (
                   <button
-                    key={region.id}
+                    key={rid}
                     type="button"
-                    onClick={() => setSelectedRegionId(region.id)}
+                    onClick={() => setSelectedRegionId(rid)}
                     className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition flex items-center gap-1 ${
                       isActive
                         ? 'bg-terracotta text-white shadow-md ring-2 ring-gold/40'

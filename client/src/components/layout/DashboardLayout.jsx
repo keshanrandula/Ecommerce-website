@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Sparkles,
   Store,
+  MapPin,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCurrency } from '../../context/CurrencyContext';
@@ -47,6 +48,7 @@ export default function DashboardLayout({ role = 'artisan' }) {
     { name: 'Catalogue Moderation', path: '/admin/manage-products', icon: Package },
     { name: 'Platform Orders', path: '/admin/manage-orders', icon: ShoppingCart },
     { name: 'User Directory', path: '/admin/manage-users', icon: ShieldCheck },
+    { name: 'Manage Craft Map', path: '/admin/manage-craft-map', icon: MapPin },
   ];
 
   const navItems = role === 'admin' ? adminNav : artisanNav;

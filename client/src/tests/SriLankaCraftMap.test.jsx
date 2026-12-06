@@ -5,6 +5,37 @@ import { MemoryRouter } from 'react-router-dom';
 import { CurrencyProvider } from '../context/CurrencyContext';
 import SriLankaCraftMap from '../components/common/SriLankaCraftMap';
 
+vi.mock('../services/craftRegionService', () => ({
+  default: {
+    getAll: vi.fn().mockResolvedValue([
+      {
+        id: 'kandy',
+        slug: 'kandy',
+        name: 'Kandy & Dumbara Valley',
+        province: 'Central Province',
+        coords: { x: 162, y: 214 },
+        tagline: 'UNESCO Living Heritage Looms',
+        description: 'Dumbara geometric cotton tapestries.',
+        signatureCrafts: ['Dumbara Weaving'],
+        categoryFilter: 'Dumbara Weaving',
+        keywords: ['dumbara', 'kandy'],
+      },
+      {
+        id: 'ambalangoda',
+        slug: 'ambalangoda',
+        name: 'Ambalangoda',
+        province: 'Southern Province',
+        coords: { x: 112, y: 312 },
+        tagline: 'Raksha & Kolam Masks',
+        description: 'Kaduru wood carving.',
+        signatureCrafts: ['Raksha Masks'],
+        categoryFilter: 'Wood Carving & Masks',
+        keywords: ['ambalangoda', 'mask'],
+      },
+    ]),
+  },
+}));
+
 vi.mock('../services/productService', () => ({
   default: {
     getAll: vi.fn().mockResolvedValue([

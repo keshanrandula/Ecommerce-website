@@ -37,6 +37,7 @@ import ManageArtisans from './pages/admin/ManageArtisans';
 import ManageProducts from './pages/admin/ManageProducts';
 import ManageOrders from './pages/admin/ManageOrders';
 import ManageUsers from './pages/admin/ManageUsers';
+import ManageCraftMap from './pages/admin/ManageCraftMap';
 
 /**
  * 404 Not Found View
@@ -117,6 +118,7 @@ export default function App() {
                   <Route path="/admin/manage-products" element={<ManageProducts />} />
                   <Route path="/admin/manage-orders" element={<ManageOrders />} />
                   <Route path="/admin/manage-users" element={<ManageUsers />} />
+                  <Route path="/admin/manage-craft-map" element={<ManageCraftMap />} />
                 </Route>
               </Route>
             </Routes>

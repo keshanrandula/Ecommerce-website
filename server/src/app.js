@@ -12,6 +12,7 @@ import paymentRoutes from './routes/paymentRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
+import craftRegionRoutes from './routes/craftRegionRoutes.js';
 import { getCategories } from './controllers/productController.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
@@ -72,6 +73,7 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/craft-regions', craftRegionRoutes);
 
 // 404 & Centralized Error Handlers
 app.use(notFound);
