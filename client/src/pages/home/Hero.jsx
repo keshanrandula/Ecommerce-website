@@ -56,10 +56,10 @@ export default function Hero() {
               </p>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-4 pt-2 animate-fade-in-up animate-delay-300">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2 animate-fade-in-up animate-delay-300">
                 <Link
                   to="/shop"
-                  className="group inline-flex items-center gap-2.5 bg-terracotta hover:bg-terracotta-hover text-white font-bold text-xs uppercase tracking-wider px-7 py-4 rounded-xl shadow-lg shadow-terracotta/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 focus-visible:ring-2 focus-visible:ring-white"
+                  className="group w-full sm:w-auto justify-center inline-flex items-center gap-2.5 bg-terracotta hover:bg-terracotta-hover text-white font-bold text-xs uppercase tracking-wider px-7 py-4 rounded-xl shadow-lg shadow-terracotta/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-95 focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span>Shop Now</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
@@ -67,7 +67,7 @@ export default function Hero() {
 
                 <a
                   href="#meet-the-makers"
-                  className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider px-7 py-4 rounded-xl border border-white/25 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-95 focus-visible:ring-2 focus-visible:ring-white"
+                  className="w-full sm:w-auto justify-center inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider px-7 py-4 rounded-xl border border-white/25 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-95 focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span>Meet the Artisans</span>
                 </a>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import MobileBottomNav from './MobileBottomNav';
 import CraftChatbot from '../common/CraftChatbot';
 
 /**
@@ -10,7 +11,7 @@ import CraftChatbot from '../common/CraftChatbot';
  */
 export default function MainLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-cream text-brandText selection:bg-terracotta selection:text-white">
+    <div className="min-h-screen flex flex-col bg-cream text-brandText selection:bg-terracotta selection:text-white pb-16 md:pb-0">
       {/* Sticky Accessible Navbar */}
       <Navbar />
 
@@ -21,6 +22,9 @@ export default function MainLayout() {
 
       {/* Global Footer */}
       <Footer />
+
+      {/* Mobile Sticky Bottom Navigation */}
+      <MobileBottomNav />
 
       {/* Floating Heritage AI Concierge */}
       <CraftChatbot />

@@ -113,7 +113,7 @@ export default function Navbar() {
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-4">
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-3 shrink-0 focus-visible:ring-2 focus-visible:ring-terracotta rounded-lg">
           <div className="w-10 h-10 rounded-xl bg-green text-gold flex items-center justify-center shadow-md border border-gold/30">
@@ -327,7 +327,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-cream border-t border-cream-dark px-4 py-5 space-y-4 animate-fade-in">
+        <div className="lg:hidden bg-cream border-t border-cream-dark px-4 py-4 space-y-4 max-h-[75vh] overflow-y-auto shadow-lg">
           {/* Mobile Search */}
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-brandText-light" aria-hidden="true" />
@@ -341,22 +341,22 @@ export default function Navbar() {
           </form>
 
           {/* Mobile Navigation Links */}
-          <nav className="flex flex-col gap-2.5 text-xs font-bold uppercase tracking-wider text-brandText pt-2">
-            <Link to="/" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
+          <nav className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider text-brandText pt-1">
+            <Link to="/" onClick={() => setMobileMenuOpen(false)} className="px-2 py-2 rounded-xl hover:bg-white hover:text-terracotta">
               Home
             </Link>
-            <div className="space-y-1">
-              <Link to="/shop" onClick={() => setMobileMenuOpen(false)} className="block py-1.5 hover:text-terracotta">
+            <div className="space-y-2 py-1">
+              <Link to="/shop" onClick={() => setMobileMenuOpen(false)} className="block px-2 py-1.5 rounded-xl hover:bg-white hover:text-terracotta">
                 Shop (All Crafts)
               </Link>
               {categories.length > 0 && (
-                <div className="pl-3 border-l-2 border-cream-dark space-y-1 normal-case tracking-normal">
+                <div className="grid grid-cols-2 gap-1.5 pl-2 normal-case tracking-normal">
                   {categories.map((cat) => (
                     <Link
                       key={cat._id || cat.id || cat.name}
                       to={`/shop?category=${encodeURIComponent(cat.name)}`}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block py-1 text-xs font-semibold text-brandText-muted hover:text-terracotta"
+                      className="px-2.5 py-2 rounded-xl bg-white border border-cream-dark text-[11px] font-semibold text-brandText-muted hover:border-terracotta hover:text-terracotta truncate"
                     >
                       {cat.name}
                     </Link>
@@ -364,16 +364,16 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-            <Link to="/artisan/art-rohini" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
+            <Link to="/artisan/art-rohini" onClick={() => setMobileMenuOpen(false)} className="px-2 py-2 rounded-xl hover:bg-white hover:text-terracotta">
               Master Artisans
             </Link>
-            <Link to="/craft-map" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
+            <Link to="/craft-map" onClick={() => setMobileMenuOpen(false)} className="px-2 py-2 rounded-xl hover:bg-white hover:text-terracotta">
               Craft Map
             </Link>
-            <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
+            <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="px-2 py-2 rounded-xl hover:bg-white hover:text-terracotta">
               About Us
             </Link>
-            <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-terracotta">
+            <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="px-2 py-2 rounded-xl hover:bg-white hover:text-terracotta">
               Contact Us
             </Link>
             {user?.role === 'artisan' && (
