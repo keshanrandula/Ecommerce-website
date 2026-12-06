@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
+import { useAuth } from '../context/AuthContext';
 import orderService from '../services/orderService';
 import {
   validateEmail,
@@ -36,6 +37,7 @@ import {
 export default function Checkout() {
   const { cart, cartTotal, clearCart } = useCart();
   const { format } = useCurrency();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   // Multi-step Wizard Step (1 | 2 | 3)
@@ -43,9 +45,9 @@ export default function Checkout() {
 
   // Form Fields State
   const [shippingData, setShippingData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
+    fullName: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
     streetAddress: '',
     city: '',
     postalCode: '',
@@ -127,14 +129,14 @@ export default function Checkout() {
           image: it.image,
         })),
         shippingAddress: {
-          fullName: shippingData.fullName,
-          email: shippingData.email,
-          phone: shippingData.phone,
-          street: shippingData.streetAddress,
-          city: shippingData.city,
-          postalCode: shippingData.postalCode,
-          country: shippingData.country,
-          notes: shippingData.notes,
+          fullName: shippingData.fullName.trim(),
+          email: shippingData.email.trim(),
+          phone: shippingData.phone.trim(),
+          address: shippingData.streetAddress.trim(),
+          city: shippingData.city.trim(),
+          postalCode: shippingData.postalCode.trim(),
+          country: shippingData.country || 'Sri Lanka',
+          specialNotes: shippingData.specialNotes.trim(),
         },
         paymentMethod: paymentData.method,
       });
