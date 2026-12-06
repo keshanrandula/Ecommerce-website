@@ -3,7 +3,8 @@ import { toast } from 'react-toastify';
 import { useCurrency } from '../../context/CurrencyContext';
 import { getOrderStatusBadge } from '../../utils/statusStyles';
 import orderService from '../../services/orderService';
-import { CheckCircle, Search, ChevronDown } from 'lucide-react';
+import { exportSingleSheet } from '../../utils/exportExcel';
+import { CheckCircle, Search, ChevronDown, FileSpreadsheet } from 'lucide-react';
 
 /**
  * ManageOrders Component
@@ -44,6 +45,22 @@ export default function ManageOrders() {
 
   const statusOptions = ['Pending', 'In Production', 'Dispatched', 'Delivered', 'Cancelled'];
   const getId = (o) => o._id || o.id;
+
+  const handleExportOrders = () => {
+    const rows = filteredOrders.map((o) => ({
+      OrderNumber: o.orderNumber || getId(o),
+      Date: o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-LK') : '',
+      Buyer: o.shippingAddress?.fullName || o.user?.name || '',
+      City: o.shippingAddress?.city || '',
+      Country: o.shippingAddress?.country || '',
+      Items: o.orderItems?.length || 0,
+      TotalLKR: o.totalPrice || 0,
+      EscrowStatus: o.escrowStatus || 'Held in Escrow',
+      FulfillmentStatus: o.status || 'Pending',
+    }));
+    exportSingleSheet(rows, 'Orders', `LankaCraft-Orders-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    toast.success(`Exported ${rows.length} order(s) to Excel!`);
+  };
 
   const filteredOrders = orders.filter((ord) => {
     const orderNum = ord.orderNumber || getId(ord) || '';
@@ -93,6 +110,15 @@ export default function ManageOrders() {
             Monitor orders across all village cooperatives, override fulfillment statuses, and release artisan remittances
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={handleExportOrders}
+          className="self-start sm:self-auto inline-flex items-center gap-2 bg-green hover:bg-green-dark text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-xl shadow-sm transition active:scale-95"
+        >
+          <FileSpreadsheet className="w-4 h-4 text-gold" />
+          <span>Export Excel</span>
+        </button>
       </div>
 
       <div className="bg-white p-4 rounded-2xl border border-cream-dark shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">

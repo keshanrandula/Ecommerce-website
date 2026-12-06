@@ -5,6 +5,8 @@ import { useCurrency } from '../../context/CurrencyContext';
 import { getOrderStatusBadge } from '../../utils/statusStyles';
 import adminService from '../../services/adminService';
 import artisanService from '../../services/artisanService';
+import orderService from '../../services/orderService';
+import { exportWorkbook } from '../../utils/exportExcel';
 import {
   DollarSign,
   Users,
@@ -13,6 +15,7 @@ import {
   ArrowRight,
   Award,
   Layers,
+  FileSpreadsheet,
 } from 'lucide-react';
 
 /**
@@ -25,6 +28,7 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [pendingArtisans, setPendingArtisans] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -62,6 +66,79 @@ export default function AdminDashboard() {
   const totalOrders = stats?.totalOrders ?? 0;
   const totalUsers = stats?.totalUsers ?? 0;
   const recentOrders = stats?.recentOrders || [];
+
+  const handleExportExcel = async () => {
+    setExporting(true);
+    try {
+      const [orders, artisans, products, users] = await Promise.all([
+        orderService.getAllOrders(),
+        artisanService.getAll({ includeAll: true }),
+        adminService.getAllProducts(),
+        adminService.getUsers(),
+      ]);
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+
+      exportWorkbook(
+        {
+          Summary: [
+            { Metric: 'Gross Platform Volume (LKR)', Value: totalGMV },
+            { Metric: 'Total Orders', Value: totalOrders },
+            { Metric: 'Approved Master Artisans', Value: approvedArtisans },
+            { Metric: 'Pending Artisan Applications', Value: pendingCount },
+            { Metric: 'Total Catalogue Products', Value: totalProducts },
+            { Metric: 'Registered User Accounts', Value: totalUsers },
+            { Metric: 'Generated On', Value: new Date().toLocaleString('en-LK') },
+          ],
+          Orders: (orders || []).map((o) => ({
+            OrderNumber: o.orderNumber || o._id,
+            Date: o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-LK') : '',
+            Buyer: o.shippingAddress?.fullName || o.user?.name || '',
+            Email: o.shippingAddress?.email || o.user?.email || '',
+            City: o.shippingAddress?.city || '',
+            Country: o.shippingAddress?.country || '',
+            ItemsCount: o.orderItems?.length || 0,
+            TotalLKR: o.totalPrice || 0,
+            PaymentMethod: o.paymentMethod || '',
+            EscrowStatus: o.escrowStatus || '',
+            FulfillmentStatus: o.status || '',
+          })),
+          Artisans: (artisans || []).map((a) => ({
+            Name: a.name,
+            StudioName: a.brandName,
+            Craft: a.craft,
+            Location: a.location,
+            Status: a.status,
+            Verified: a.isVerified ? 'Yes' : 'No',
+            Rating: a.rating ?? 5,
+          })),
+          Products: (products || []).map((p) => ({
+            Name: p.name,
+            Category: p.category,
+            Artisan: p.artisanName,
+            PriceLKR: p.price,
+            Stock: p.countInStock,
+            ModerationStatus: p.moderationStatus || 'Approved',
+            Location: p.location || '',
+          })),
+          Users: (users || []).map((u) => ({
+            Name: u.name,
+            Email: u.email,
+            Role: u.role,
+            Status: u.status || 'Active',
+            Joined: u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-LK') : '',
+          })),
+        },
+        `LankaCraft-Admin-Report-${dateTag}.xlsx`
+      );
+
+      toast.success('Full Admin Excel Report (.xlsx) downloaded!');
+    } catch (err) {
+      toast.error(err.message || 'Failed to generate Excel report.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const metrics = [
     {
@@ -118,7 +195,17 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={exporting}
+            className="inline-flex items-center gap-2 bg-gold/20 hover:bg-gold/30 text-green border border-gold/50 text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-xl shadow-sm transition active:scale-95 disabled:opacity-50"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-green" />
+            <span>{exporting ? 'Exporting...' : 'Export Excel'}</span>
+          </button>
+
           <Link
             to="/admin/manage-artisans"
             className="inline-flex items-center gap-2 bg-green hover:bg-green-dark text-white text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-xl shadow-sm transition active:scale-95"
