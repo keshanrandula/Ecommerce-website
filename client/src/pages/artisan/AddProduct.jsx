@@ -54,25 +54,6 @@ export default function AddProduct() {
     };
   }, []);
 
-  const samplePresets = [
-    {
-      label: 'Dumbara Weaving',
-      url: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=800&q=80',
-    },
-    {
-      label: 'Traditional Mask',
-      url: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=80',
-    },
-    {
-      label: 'Clay Teapot',
-      url: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=800&q=80',
-    },
-    {
-      label: 'Ceylon Spices',
-      url: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80',
-    },
-  ];
-
   // Populate fields when editing an existing product from backend
   useEffect(() => {
     if (!isEditMode) return;
@@ -147,6 +128,10 @@ export default function AddProduct() {
       errs.description = 'Craft story & technique details are required.';
     }
 
+    if (!selectedFile && !formData.image.trim() && !previewImage) {
+      errs.image = 'Please upload a craft photo (Cloudinary) or enter a valid image URL.';
+    }
+
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -173,7 +158,7 @@ export default function AddProduct() {
         payload.append('description', formData.description.trim());
         payload.append('image', selectedFile);
       } else {
-        const imageUrl = formData.image.trim() || previewImage || samplePresets[0].url;
+        const imageUrl = formData.image.trim() || previewImage;
         payload = {
           name: formData.name.trim(),
           category: formData.category,
@@ -438,31 +423,10 @@ export default function AddProduct() {
                   type="url"
                   value={formData.image}
                   onChange={handleChange}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="https://res.cloudinary.com/..."
                   className="w-full px-3.5 py-2.5 rounded-xl border border-cream-dark bg-white text-xs text-brandText placeholder:text-brandText-light focus:outline-none focus:ring-1 focus:ring-terracotta"
                 />
-              </div>
-
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-brandText-muted mb-2">
-                  Heritage Sample Presets:
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {samplePresets.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => {
-                        setSelectedFile(null);
-                        setFormData((prev) => ({ ...prev, image: preset.url }));
-                        setPreviewImage(preset.url);
-                      }}
-                      className="text-[10px] font-semibold text-brandText bg-cream hover:bg-cream-dark border border-cream-dark py-1.5 px-2 rounded-xl text-left truncate transition"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
+                {errors.image && <p className="mt-1 text-[11px] text-rose-600 font-medium">{errors.image}</p>}
               </div>
 
               <div>
