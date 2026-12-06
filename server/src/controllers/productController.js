@@ -128,6 +128,13 @@ export const createProduct = asyncHandler(async (req, res) => {
     tab: tab || 'new',
   });
 
+  // Automatically set studio showcase image from the artisan's first product photo if unset
+  if (artisanProfile && uploadedImageUrl && (!artisanProfile.studioImage || !artisanProfile.coverImage)) {
+    if (!artisanProfile.studioImage) artisanProfile.studioImage = uploadedImageUrl;
+    if (!artisanProfile.coverImage) artisanProfile.coverImage = uploadedImageUrl;
+    await artisanProfile.save();
+  }
+
   res.status(201).json(product);
 });
 

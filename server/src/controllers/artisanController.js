@@ -23,7 +23,39 @@ export const getArtisans = asyncHandler(async (req, res) => {
     filter.isVerified = true;
   }
 
-  const artisans = await ArtisanProfile.find(filter).sort('-isVerified -rating');
+  const artisans = await ArtisanProfile.find(filter).sort('-isVerified -rating').lean();
+
+  // Fill studioImage/coverImage from the artisan's latest product if they haven't set a studio cover yet
+  const missingIds = artisans
+    .filter((a) => !a.studioImage && !a.coverImage)
+    .map((a) => a._id);
+
+  if (missingIds.length > 0) {
+    const fallbackProducts = await Product.find({
+      artisan: { $in: missingIds },
+      image: { $ne: '' },
+    })
+      .select('artisan image')
+      .sort('-createdAt')
+      .lean();
+
+    const imageByArtisan = new Map();
+    fallbackProducts.forEach((p) => {
+      const key = String(p.artisan);
+      if (!imageByArtisan.has(key) && p.image) {
+        imageByArtisan.set(key, p.image);
+      }
+    });
+
+    artisans.forEach((a) => {
+      const fallbackImg = imageByArtisan.get(String(a._id));
+      if (fallbackImg) {
+        a.studioImage = fallbackImg;
+        a.coverImage = fallbackImg;
+      }
+    });
+  }
+
   res.json(artisans);
 });
 
@@ -45,8 +77,14 @@ export const getArtisanById = asyncHandler(async (req, res) => {
     moderationStatus: { $ne: 'Flagged' },
   }).sort('-createdAt');
 
+  const artisanObj = artisan.toObject();
+  if (!artisanObj.studioImage && !artisanObj.coverImage && products[0]?.image) {
+    artisanObj.studioImage = products[0].image;
+    artisanObj.coverImage = products[0].image;
+  }
+
   res.json({
-    ...artisan.toObject(),
+    ...artisanObj,
     products,
   });
 });
