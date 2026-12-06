@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import useSeo from '../hooks/useSeo';
 import artisanService from '../services/artisanService';
 import productService from '../services/productService';
 import ProductCard from '../components/product/ProductCard';
@@ -10,6 +11,11 @@ export default function ArtisanProfile() {
   const [artisan, setArtisan] = useState(null);
   const [artisanProducts, setArtisanProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  useSeo(
+    artisan ? `${artisan.name} - ${artisan.brandName}` : 'Master Artisan Studio',
+    artisan?.bio || artisan?.story?.slice(0, 155) || 'Meet Sri Lankan master artisans preserving ancestral village craft heritage.'
+  );
 
   useEffect(() => {
     let active = true;

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import useSeo from '../hooks/useSeo';
 import ProductCard from '../components/product/ProductCard';
 import ProductFilters from '../components/product/ProductFilters';
 import productService from '../services/productService';
@@ -40,6 +41,10 @@ export default function Shop() {
 
   // Filter States
   const [category, setCategory] = useState(initialCategory);
+  useSeo(
+    category !== 'All' ? `${category} | Shop Crafts` : 'Shop Authentic Sri Lankan Crafts',
+    'Browse handcrafted Dumbara textiles, Raksha masks, Pilimathalawa brassware, Kelaniya terracotta, and single-estate Ceylon tea.'
+  );
   const [search, setSearch] = useState(initialSearch);
   const [maxPrice, setMaxPrice] = useState(30000);
   const [selectedRegion, setSelectedRegion] = useState('all');

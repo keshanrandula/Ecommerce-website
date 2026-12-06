@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import useSeo from '../hooks/useSeo';
 import productService from '../services/productService';
 import artisanService from '../services/artisanService';
 import { useCart } from '../context/CartContext';
@@ -37,6 +38,11 @@ export default function ProductDetails() {
   const [activeTab, setActiveTab] = useState('description');
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [addedToast, setAddedToast] = useState(false);
+
+  useSeo(
+    product?.name || 'Handcrafted Piece',
+    product?.description?.slice(0, 155) || 'Authentic Sri Lankan handcrafted piece from verified village artisans.'
+  );
 
   useEffect(() => {
     let active = true;

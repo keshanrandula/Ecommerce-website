@@ -1,4 +1,5 @@
 import React from 'react';
+import useSeo from '../../hooks/useSeo';
 import Hero from './Hero';
 import CategoryGrid from './CategoryGrid';
 import FeaturedProducts from './FeaturedProducts';
@@ -15,6 +16,10 @@ import Newsletter from './Newsletter';
  * Main landing page for LankaCraft featuring warm, premium, boutique aesthetics.
  */
 export default function Home() {
+  useSeo(
+    'Authentic Sri Lankan Handmade Crafts & Ceylon Tea',
+    'Shop authentic Sri Lankan handmade crafts directly from verified village artisans. Dumbara weaving, Ambalangoda masks, Pilimathalawa brass, Kelaniya pottery, and Ceylon tea.'
+  );
   return (
     <div className="bg-cream text-brandText selection:bg-terracotta selection:text-white">
       <Hero />

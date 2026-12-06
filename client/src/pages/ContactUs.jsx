@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
+import useSeo from '../hooks/useSeo';
 import { validateEmail, validateRequired } from '../utils/validators';
 import {
   MapPin,
@@ -16,6 +17,10 @@ import {
  * Provides guild studio locations, concierge contact details, and an inquiry form with toast feedback.
  */
 export default function ContactUs() {
+  useSeo(
+    'Contact Guild Concierge',
+    'Reach LankaCraft Kandy Heritage Guild or Colombo Dispatch Hub for custom artisan commissions, order support, and craft inquiries.'
+  );
   const [formData, setFormData] = useState({
     name: '',
     email: '',

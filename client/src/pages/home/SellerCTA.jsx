@@ -43,7 +43,7 @@ export default function SellerCTA() {
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
               <Link
-                to="/docs/proposal.md"
+                to="/about"
                 className="text-xs font-bold text-cream hover:text-white underline underline-offset-4 focus-visible:ring-1 focus-visible:ring-white rounded"
               >
                 Learn about Seller Benefits

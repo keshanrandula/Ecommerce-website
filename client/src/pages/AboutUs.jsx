@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import useSeo from '../hooks/useSeo';
 import {
   Sparkles,
   Heart,
@@ -17,6 +18,10 @@ import {
  * Shares LankaCraft's mission, direct fair-trade model, and Sri Lankan heritage craft pillars.
  */
 export default function AboutUs() {
+  useSeo(
+    'About Us & Fair-Trade Heritage Mission',
+    'Learn how LankaCraft preserves Sri Lankan intangible cultural heritage and returns 85%+ of net proceeds directly to village artisans.'
+  );
   const pillars = [
     {
       title: 'Dumbara Heritage Looms',
