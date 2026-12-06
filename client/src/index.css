@@ -78,6 +78,49 @@
   }
 }
 
+/* LankaCraft Custom Forest-Green React-Toastify Theme */
+:root {
+  --toastify-color-light: #1b4332;
+  --toastify-color-success: #1b4332;
+  --toastify-color-info: #1b4332;
+  --toastify-color-warning: #1b4332;
+  --toastify-color-error: #7f1d1d;
+  --toastify-text-color-light: #faf7f0;
+  --toastify-icon-color-success: #d4af37;
+  --toastify-icon-color-info: #d4af37;
+  --toastify-icon-color-warning: #f59e0b;
+  --toastify-icon-color-error: #fca5a5;
+  --toastify-color-progress-success: #d4af37;
+  --toastify-color-progress-info: #d4af37;
+  --toastify-color-progress-warning: #f59e0b;
+  --toastify-color-progress-error: #fca5a5;
+}
+
+.Toastify__toast {
+  background-color: #1b4332 !important;
+  color: #faf7f0 !important;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 16px !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 12px 30px rgba(14, 41, 30, 0.28) !important;
+}
+
+.Toastify__toast--error {
+  background-color: #2d1619 !important;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.Toastify__close-button {
+  color: #faf7f0 !important;
+  opacity: 0.75;
+}
+
+.Toastify__close-button:hover {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -131,7 +131,6 @@ export default function App() {
               newestOnTop
               closeOnClick
               pauseOnHover
-              theme="light"
             />
           </CartProvider>
         </CurrencyProvider>
