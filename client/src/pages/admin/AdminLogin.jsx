@@ -90,27 +90,6 @@ export default function AdminLogin() {
     }
   };
 
-  const handleDemoAdminLogin = async () => {
-    setServerError('');
-    setIsSubmitting(true);
-
-    try {
-      const userData = await authService.login('admin@lankacraft.lk', 'password123');
-      if (userData.role !== 'admin') {
-        throw new Error('Demo account is not configured as admin.');
-      }
-      login(userData);
-      toast.success(`Signed in as Admin (${userData.name})`);
-      navigate(targetPath, { replace: true });
-    } catch (err) {
-      const msg = err.message || 'Demo Admin sign in failed. Please ensure the backend server is running.';
-      setServerError(msg);
-      toast.error(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-green-dark flex flex-col justify-center py-12 px-4 sm:px-6 relative overflow-hidden">
       {/* Subtle heritage radial accent */}
@@ -270,16 +249,8 @@ export default function AdminLogin() {
             </button>
           </form>
 
-          {/* Subtle Demo Admin Access */}
-          <div className="pt-4 border-t border-cream flex flex-col items-center gap-2">
-            <button
-              type="button"
-              onClick={handleDemoAdminLogin}
-              disabled={isSubmitting}
-              className="w-full py-2 px-3 bg-cream hover:bg-cream-dark border border-cream-dark rounded-xl text-[11px] font-bold text-green transition disabled:opacity-50"
-            >
-              Quick Demo Admin Sign In (admin@lankacraft.lk)
-            </button>
+          {/* Storefront Sign In Link */}
+          <div className="pt-4 border-t border-cream flex flex-col items-center">
             <p className="text-[10px] text-brandText-light text-center">
               Customer or Artisan?{' '}
               <Link to="/login" className="text-terracotta font-semibold hover:underline">
