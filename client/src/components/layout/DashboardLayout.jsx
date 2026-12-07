@@ -117,7 +117,7 @@ export default function DashboardLayout({ role = 'artisan' }) {
           <div className="p-4 space-y-2">
             <div className="px-3 py-1.5 rounded-xl bg-cream border border-cream-dark flex items-center justify-between">
               <span className="text-[10px] font-bold uppercase tracking-wider text-brandText-muted">
-                Studio Mode
+                {role === 'admin' ? 'Console Mode' : 'Studio Mode'}
               </span>
               <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-green text-gold">
                 {role === 'artisan' ? 'Master Maker' : 'Admin'}
@@ -198,7 +198,7 @@ export default function DashboardLayout({ role = 'artisan' }) {
             </button>
             <div>
               <span className="text-[10px] uppercase font-bold tracking-wider text-terracotta hidden sm:block">
-                Artisan Workshop
+                {role === 'admin' ? 'Governance Console' : 'Artisan Workshop'}
               </span>
               <h1 className="text-base sm:text-lg font-serif font-black text-green leading-tight">
                 {pageTitle}
@@ -231,17 +231,23 @@ export default function DashboardLayout({ role = 'artisan' }) {
             {/* Direct Fair-trade Verification Badge */}
             <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream border border-cream-dark text-[11px] font-bold text-green">
               <ShieldCheck className="w-3.5 h-3.5 text-gold shrink-0" />
-              <span>Direct Remittance Active</span>
+              <span>{role === 'admin' ? 'Platform Escrow Active' : 'Direct Remittance Active'}</span>
             </div>
 
-            {/* Public Studio Profile Link */}
+            {/* Public Profile / Storefront Link */}
             <Link
-              to={user?.artisanProfileId ? `/artisan/${user.artisanProfileId}` : '/artisans'}
+              to={
+                role === 'admin'
+                  ? '/'
+                  : user?.artisanProfileId
+                  ? `/artisan/${user.artisanProfileId}`
+                  : '/artisans'
+              }
               className="inline-flex items-center gap-1.5 text-xs font-bold text-brandText hover:text-terracotta px-3 py-1.5 rounded-xl border border-cream-dark hover:bg-cream transition"
-              title="View Public Studio Profile"
+              title={role === 'admin' ? 'View Storefront' : 'View Public Studio Profile'}
             >
               <Store className="w-3.5 h-3.5 text-terracotta" />
-              <span className="hidden sm:inline">View Studio</span>
+              <span className="hidden sm:inline">{role === 'admin' ? 'Storefront' : 'View Studio'}</span>
               <ExternalLink className="w-3 h-3 text-brandText-light" />
             </Link>
           </div>
